@@ -30,8 +30,8 @@ export function AppLayout() {
     cinematic && !isDesktop && location.pathname === '/discos'
   const immersiveRun =
     cinematic && !isDesktop && location.pathname === '/caminadora'
-  const immersiveTool = immersivePlates || immersiveRun
-  const contentTop = immersiveTool
+  // Discos puede pegarse arriba; caminadora necesita hueco para la flecha atrás.
+  const contentTop = immersivePlates
     ? Math.max(top, standalone ? 12 : 0)
     : isDesktop
       ? Math.max(top + 18, 28)

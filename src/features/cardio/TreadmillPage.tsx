@@ -569,9 +569,6 @@ function CinematicTreadmill() {
       <div className="b-run-scroll">
         <header className="b-run-hero">
           <div className="b-run-hero__copy">
-            <Link to="/" className="b-run-hero__back">
-              ← Cardio
-            </Link>
             <p className="b-run-hero__kicker">Focus · Cardio</p>
             <h1 className="b-run-hero__title">Caminadora</h1>
             <p className="b-run-hero__sub">
@@ -751,6 +748,9 @@ function CinematicTreadmill() {
               Cancelar edición
             </button>
           ) : null}
+          <Link to="/" className="b-run-home">
+            Ir a Inicio
+          </Link>
         </div>
 
         {history.length > 0 ? (
