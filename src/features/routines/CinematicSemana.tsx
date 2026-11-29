@@ -159,7 +159,6 @@ export function CinematicSemana({
 }: CinematicSemanaProps) {
   const [doneDates, setDoneDates] = useState<Set<string>>(new Set())
   const [streak, setStreak] = useState(0)
-  const [weekDone, setWeekDone] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -176,14 +175,10 @@ export function CinematicSemana({
         if (todayDone) next.add(today)
         setDoneDates(next)
         setStreak(heat.streak)
-        setWeekDone(
-          todayDone && !heat.doneToday ? heat.weekCount + 1 : heat.weekCount,
-        )
       })
       .catch(() => {
         if (!alive) return
         setDoneDates(todayDone ? new Set([todayISODate()]) : new Set())
-        setWeekDone(todayDone ? 1 : 0)
       })
     return () => {
       alive = false
@@ -197,7 +192,18 @@ export function CinematicSemana({
       .filter(Boolean) as RoutineDay[]
   }, [days])
 
-  const weekPct = Math.round((weekDone / 7) * 100)
+  const trainingDays = ordered.filter((d) => !d.isRestDay)
+  const weekTarget = trainingDays.length
+  const doneOnPlan = trainingDays.filter((d) =>
+    doneDates.has(isoForWeekdayThisWeek(d.weekday)),
+  ).length
+  const recoveredOnRest = ordered.filter(
+    (d) => d.isRestDay && doneDates.has(isoForWeekdayThisWeek(d.weekday)),
+  ).length
+  const weekDone =
+    weekTarget > 0 ? Math.min(weekTarget, doneOnPlan + recoveredOnRest) : 0
+  const weekPct =
+    weekTarget > 0 ? Math.round((weekDone / weekTarget) * 100) : 0
 
   return (
     <section className="b-semana">
@@ -239,7 +245,9 @@ export function CinematicSemana({
             </svg>
           </span>
           <span className="b-semana-stat__copy">
-            <span className="b-semana-stat__value">{weekDone} / 7</span>
+            <span className="b-semana-stat__value">
+              {weekDone} / {weekTarget}
+            </span>
             <span className="b-semana-stat__label">Entrenamientos</span>
           </span>
         </div>
