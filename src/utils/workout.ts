@@ -11,6 +11,7 @@ import type {
   WorkoutSession,
 } from '../types'
 import { parseISODate, todayISODate } from './id'
+import { supportsStrapsTracking } from './straps'
 
 const DEFAULT_IMAGE = '/exercises/default.svg'
 
@@ -141,7 +142,12 @@ export function skipUnstartedExercises(exercises: ExerciseLog[]): ExerciseLog[] 
   })
 }
 
-export function emptySets(targetSets: number, createId: () => string): SetLog[] {
+export function emptySets(
+  targetSets: number,
+  createId: () => string,
+  options?: { withStraps?: boolean },
+): SetLog[] {
+  const withStraps = options?.withStraps || undefined
   return Array.from({ length: targetSets }, (_, i) => ({
     id: createId(),
     setNumber: i + 1,
@@ -149,6 +155,7 @@ export function emptySets(targetSets: number, createId: () => string): SetLog[] 
     reps: null,
     rir: null,
     completed: false,
+    withStraps,
   }))
 }
 
@@ -215,8 +222,10 @@ export function getUnresolvedExercises(
 export function buildExerciseLogFromRoutine(
   exercise: RoutineExercise,
   createId: () => string,
+  muscleGroups: string[] = [],
 ): ExerciseLog {
   const plannedName = exercise.name
+  const defaultStraps = supportsStrapsTracking(plannedName, muscleGroups)
   return {
     id: createId(),
     routineExerciseId: exercise.id,
@@ -231,7 +240,9 @@ export function buildExerciseLogFromRoutine(
     hasCustomImage: exercise.hasCustomImage,
     order: exercise.order,
     status: 'pending',
-    sets: emptySets(exercise.targetSets, createId),
+    sets: emptySets(exercise.targetSets, createId, {
+      withStraps: defaultStraps,
+    }),
   }
 }
 

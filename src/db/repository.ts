@@ -1397,7 +1397,7 @@ export async function startSession(
     status: 'in_progress',
     startedAt: Date.now(),
     exercises: sortExercises(day.exercises).map((ex) =>
-      buildExerciseLogFromRoutine(ex, () => createId('elog')),
+      buildExerciseLogFromRoutine(ex, () => createId('elog'), day.muscleGroups),
     ),
     isRecovery: recovery || undefined,
     recoveredWeekday: recovery ? day.weekday : undefined,
@@ -2023,7 +2023,7 @@ export async function buildManualSessionDraft(
     status: 'completed',
     startedAt: parseISODate(iso).getTime(),
     exercises: sortExercises(day.exercises).map((ex) =>
-      buildExerciseLogFromRoutine(ex, () => createId('elog')),
+      buildExerciseLogFromRoutine(ex, () => createId('elog'), day.muscleGroups),
     ),
     isManualEntry: true,
   }
@@ -2223,7 +2223,11 @@ export async function buildManualExerciseDraft(
       status: 'completed',
       startedAt: parseISODate(iso).getTime(),
       exercises: [
-        buildExerciseLogFromRoutine(onThatDay, () => createId('elog')),
+        buildExerciseLogFromRoutine(
+          onThatDay,
+          () => createId('elog'),
+          day.muscleGroups,
+        ),
       ],
       isManualEntry: true,
     }
