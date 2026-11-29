@@ -566,7 +566,7 @@ function CinematicTreadmill() {
 
   return (
     <div className="b-run">
-      <div className="b-run-scroll">
+      <div className="b-run-main">
         <header className="b-run-hero">
           <div className="b-run-hero__copy">
             <p className="b-run-hero__kicker">Focus · Cardio</p>
@@ -752,12 +752,16 @@ function CinematicTreadmill() {
             Ir a Inicio
           </Link>
         </div>
+      </div>
 
-        {history.length > 0 ? (
-          <section className="b-run-history">
-            <p className="b-run-history__label">
-              Recientes ({history.length})
-            </p>
+      <section className="b-run-history">
+        <p className="b-run-history__label">
+          Recientes{history.length > 0 ? ` (${history.length})` : ''}
+        </p>
+        <div className="b-run-history__scroll">
+          {history.length === 0 ? (
+            <p className="b-run-history__empty">Sin registros todavía.</p>
+          ) : (
             <ul className="b-run-history__list">
               {history.map((row) => (
                 <li key={row.id}>
@@ -784,9 +788,9 @@ function CinematicTreadmill() {
                 </li>
               ))}
             </ul>
-          </section>
-        ) : null}
-      </div>
+          )}
+        </div>
+      </section>
     </div>
   )
 }
