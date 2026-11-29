@@ -56,8 +56,8 @@ export function CinematicCharacterPicker() {
       <div>
         <h2 className="font-display text-lg font-bold">Personaje · Diseño B</h2>
         <p className="mt-1 text-sm text-muted">
-          Solo Ippo y Asta. La ilustración se usa en héroes del Diseño B y se
-          guarda en este dispositivo.
+          Solo Ippo y Asta. Eliges el anime y las ilustraciones de ese personaje
+          se alternan entre pantallas (Hoy, Semana, Meta, Historial…).
         </p>
       </div>
 

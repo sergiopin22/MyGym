@@ -3,7 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { PrPanel } from '../features/routines/PrPanel'
 import { PlateCalcIcon } from '../features/tools/PlateCalculator'
 import {
-  resolveCinematicArt,
+  resolveCinematicArtForSlot,
   getStoredCinematicArtId,
   getStoredCinematicCharacterId,
 } from '../brand/cinematicCharacters'
@@ -194,9 +194,10 @@ export function CinematicBottomNav({
   const location = useLocation()
   const navigate = useNavigate()
 
-  const art = resolveCinematicArt(
+  const art = resolveCinematicArtForSlot(
     getStoredCinematicCharacterId(),
     getStoredCinematicArtId(),
+    'more',
   )
 
   useEffect(() => {

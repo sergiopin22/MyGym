@@ -119,7 +119,9 @@ export function HomePage() {
   const navigate = useNavigate()
   const { uiLayout } = useTheme()
   const cinematic = uiLayout === 'cinematic'
-  const { art } = useCinematicArt()
+  const { art, artFor } = useCinematicArt('hoy')
+  const semanaArt = artFor('semana')
+  const metaArt = artFor('meta')
   const todayWeekday = new Date().getDay() as Weekday
   const [routine, setRoutine] = useState<Routine | null>(null)
   const [activeSession, setActiveSession] = useState<WorkoutSession | undefined>()
@@ -1140,7 +1142,7 @@ export function HomePage() {
               activeDayId={activeSession?.routineDayId ?? null}
               activeProgressPct={activeProgressPct}
               todayDone={todayDone}
-              artSrc={art.src}
+              artSrc={semanaArt.src}
               refreshKey={
                 goalRefresh +
                 (completedToday ? 1 : 0) +
@@ -1236,7 +1238,7 @@ export function HomePage() {
         {focusDeck === 'meta' ? (
           cinematic ? (
             <CinematicMeta
-              artSrc={art.src}
+              artSrc={metaArt.src}
               refreshKey={goalRefresh}
               recoveryDayId={recoveryDay?.id ?? null}
               onSelectRecoveryDay={(day, date) => {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../../components/Button'
+import { useTheme } from '../../context/ThemeProvider'
 import { useWeightUnit } from '../../context/WeightUnitProvider'
 import {
   getExerciseProgressFromCoachHistory,
@@ -71,6 +72,8 @@ export function ExerciseStatsPanel({
   historySource,
 }: ExerciseStatsPanelProps) {
   const ctx = useWeightUnit()
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
   const unit = unitOverride ?? ctx.unit
   const label = weightUnitLabel(unit)
   const toDisplay = (lb: number | null | undefined) => lbToDisplay(lb, unit)
@@ -304,8 +307,11 @@ export function ExerciseStatsPanel({
     <div
       className={[
         'pr-stats pr-stats--focus',
+        cinematic ? 'b-pr-stats' : '',
         embedded ? 'pr-stats--embedded' : '',
-      ].join(' ')}
+      ]
+        .filter(Boolean)
+        .join(' ')}
       role={embedded ? 'region' : 'dialog'}
       aria-label="Estadística de ejercicio"
     >

@@ -5,10 +5,12 @@ import {
   getRoutineExercisePRs,
   type ExercisePR,
 } from '../../db/repository'
+import { useTheme } from '../../context/ThemeProvider'
+import { useWeightUnit } from '../../context/WeightUnitProvider'
+import { useCinematicArt } from '../../hooks/useCinematicArt'
 import { scheduleCloudSync } from '../../sync/autoSync'
 import { muscleMatchesFilter, MUSCLE_FILTERS } from '../../utils/muscleFilter'
 import { formatStrapsLabel } from '../../utils/straps'
-import { useWeightUnit } from '../../context/WeightUnitProvider'
 import { formatWeightPair } from '../../utils/weight'
 import {
   ExerciseStatsPanel,
@@ -36,11 +38,16 @@ function pickBestPr(
 function MuscleFilterChips({
   value,
   onChange,
+  cinematic = false,
 }: {
   value: string | null
   onChange: (next: string | null) => void
+  cinematic?: boolean
 }) {
   function chipClass(on: boolean) {
+    if (cinematic) {
+      return ['b-pr-chip', on ? 'b-pr-chip--on' : ''].filter(Boolean).join(' ')
+    }
     return [
       'min-h-11 rounded-full px-4 text-sm font-semibold transition active:scale-[0.98]',
       on
@@ -51,7 +58,7 @@ function MuscleFilterChips({
 
   return (
     <div
-      className="focus-pr-reel__muscles"
+      className={cinematic ? 'b-pr-muscles' : 'focus-pr-reel__muscles'}
       role="group"
       aria-label="Filtrar por músculo"
     >
@@ -108,19 +115,112 @@ type RoutinePrRow = {
 }
 
 function toStatsTarget(row: RoutinePrRow): ExerciseStatsTarget {
+  const best = pickBestPr(row.pr, row.prWithStraps)
+  const initialWithStraps =
+    row.supportsStraps &&
+    best != null &&
+    row.prWithStraps != null &&
+    best === row.prWithStraps
   return {
     baseName: row.baseName,
     machineId: row.machineId,
     gripName: row.gripName,
     displayName: row.exerciseName,
     supportsStraps: row.supportsStraps,
-    initialWithStraps: row.supportsStraps,
+    initialWithStraps,
   }
 }
 
 function signalPct(weight: number, ceiling: number): number {
   if (!ceiling || weight <= 0) return 8
   return Math.max(10, Math.min(100, Math.round((weight / ceiling) * 100)))
+}
+
+function CinematicPrRow({
+  row,
+  featured,
+  onOpenStats,
+}: {
+  row: RoutinePrRow
+  featured?: boolean
+  onOpenStats: () => void
+}) {
+  const { unit } = useWeightUnit()
+  const best = pickBestPr(row.pr, row.prWithStraps)
+
+  return (
+    <button
+      type="button"
+      className={['b-pr-row', featured ? 'b-pr-row--on' : '']
+        .filter(Boolean)
+        .join(' ')}
+      onClick={onOpenStats}
+    >
+      <span className="b-pr-row__icon" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
+          <path
+            d="M4 16 9.5 10.5 13 14l7-8"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M16 6h4v4"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <span className="b-pr-row__copy">
+        <span className="b-pr-row__name">{row.exerciseName}</span>
+        <span className="b-pr-row__meta">
+          {best ? (
+            <>
+              <span className="b-pr-row__meta-item">
+                <svg viewBox="0 0 24 24" className="b-pr-row__meta-ico" fill="none" aria-hidden>
+                  <path
+                    d="M3.5 9.5h3v5h-3a1.5 1.5 0 0 1 0-3Zm14 0h3a1.5 1.5 0 0 1 0 3h-3v-5Zm-11 1h11v3H6.5v-3Z"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                {formatWeightPair(best.weight, best.reps, unit)}
+              </span>
+              <span className="b-pr-row__meta-item">
+                <svg viewBox="0 0 24 24" className="b-pr-row__meta-ico" fill="none" aria-hidden>
+                  <rect
+                    x="4"
+                    y="5"
+                    width="16"
+                    height="15"
+                    rx="2"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    d="M8 3v4M16 3v4M4 10h16"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {formatPrDate(best.date)}
+              </span>
+            </>
+          ) : (
+            <span>Aún sin marca</span>
+          )}
+        </span>
+      </span>
+      <span className="b-pr-row__chev" aria-hidden>
+        ›
+      </span>
+    </button>
+  )
 }
 
 function FocusBillboard({
@@ -254,6 +354,9 @@ export function PrPanel({
   onClose,
   showCloseButton = true,
 }: PrPanelProps) {
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
+  const { art } = useCinematicArt('pr')
   const [rows, setRows] = useState<RoutinePrRow[]>([])
   const [query, setQuery] = useState('')
   const [muscleFilter, setMuscleFilter] = useState<string | null>(null)
@@ -368,7 +471,109 @@ export function PrPanel({
       </div>
     ) : null
 
+  if (cinematic) {
     return (
+      <div className="b-pr">
+        <header className="b-pr-top">
+          <div className="b-pr-top__bar">
+            <p className="b-pr-top__crumb">
+              <span aria-hidden>←</span> Historial · PR
+            </p>
+            {showCloseButton && onClose ? (
+              <button type="button" className="b-pr-top__close" onClick={onClose}>
+                Cerrar
+              </button>
+            ) : null}
+          </div>
+          <div className="b-pr-hero">
+            <img src={art.src} alt="" className="b-pr-hero__art" />
+            <div className="b-pr-hero__mask" aria-hidden />
+            <div className="b-pr-hero__copy">
+              <p className="b-pr-hero__kicker">PR · Ejercicios</p>
+              <h2 className="b-pr-hero__title">PR en todos los ejercicios</h2>
+              <p className="b-pr-hero__sub">
+                Todas las máquinas de tu rutina. Abre la estadística de cada una.
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div
+          className="b-pr-toolbar"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <label className="b-pr-search">
+            <span aria-hidden>
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="6.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="m16 16 3.5 3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+            <input
+              type="text"
+              inputMode="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar ejercicio…"
+              className="input-ios-safe"
+              aria-label="Buscar ejercicio"
+            />
+          </label>
+          <MuscleFilterChips
+            value={muscleFilter}
+            onChange={setMuscleFilter}
+            cinematic
+          />
+        </div>
+
+        <div className="b-pr-body">
+          {loading ? (
+            <p className="b-pr-empty">Cargando PRs…</p>
+          ) : filtered.length === 0 ? (
+            <p className="b-pr-empty">
+              {emptyPrMessage(rows.length, query, muscleFilter)}
+            </p>
+          ) : (
+            <div className="b-pr-list" aria-label="PR en todos los ejercicios">
+              {filtered.map((row, index) => (
+                <CinematicPrRow
+                  key={row.exerciseName}
+                  row={row}
+                  featured={index === 0}
+                  onOpenStats={() => setStatsTarget(toStatsTarget(row))}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {onClose ? (
+          <div className="b-pr-footer">
+            <Button fullWidth className="b-pr-done" onClick={onClose}>
+              Listo
+            </Button>
+          </div>
+        ) : null}
+        {deleteOverlay}
+      </div>
+    )
+  }
+
+  return (
       <div className="focus-pr-reel">
         <aside className="focus-pr-reel__spine" aria-hidden>
           <span>PR</span>

@@ -14,7 +14,7 @@ import { useCinematicArt } from '../../hooks/useCinematicArt'
 export function RoutinesPage() {
   const { uiLayout } = useTheme()
   const cinematic = uiLayout === 'cinematic'
-  const { art } = useCinematicArt()
+  const { art } = useCinematicArt('rutinas')
   const { routine, loading, error, setRoutine } = useBootstrapRoutine()
   const [name, setName] = useState('')
 

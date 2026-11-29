@@ -21,7 +21,7 @@ import { HistoryList } from './HistoryList'
 export function HistoryPage() {
   const { uiLayout } = useTheme()
   const cinematic = uiLayout === 'cinematic'
-  const { art } = useCinematicArt()
+  const { art } = useCinematicArt('historial')
 
   return (
     <div className="space-y-5">
@@ -74,7 +74,7 @@ export function HistoryDetailPage() {
   const navigate = useNavigate()
   const { uiLayout } = useTheme()
   const cinematic = uiLayout === 'cinematic'
-  const { art } = useCinematicArt()
+  const { art } = useCinematicArt('historial-detail')
   const { format } = useWeightUnit()
   const [session, setSession] = useState<WorkoutSession | null>(null)
   const [loading, setLoading] = useState(true)

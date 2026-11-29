@@ -163,3 +163,51 @@ export function resolveCinematicArt(
   const character = getCinematicCharacter(characterId)
   return character.arts.find((a) => a.id === artId) ?? character.arts[0]
 }
+
+/**
+ * Pantallas del Diseño B que muestran un héroe.
+ * Cada slot rota una ilustración distinta del mismo personaje
+ * (anclado en la art preferida del usuario).
+ */
+export type CinematicArtSlot =
+  | 'hoy'
+  | 'semana'
+  | 'meta'
+  | 'historial'
+  | 'historial-detail'
+  | 'pr'
+  | 'rutinas'
+  | 'more'
+  | 'avatar'
+
+const SLOT_OFFSET: Record<CinematicArtSlot, number> = {
+  hoy: 0,
+  avatar: 0,
+  semana: 1,
+  historial: 1,
+  rutinas: 1,
+  more: 1,
+  meta: 2,
+  'historial-detail': 2,
+  pr: 2,
+}
+
+/** Misma serie/personaje; ilustración distinta por pantalla. */
+export function resolveCinematicArtForSlot(
+  characterId: CinematicCharacterId,
+  preferredArtId: CinematicArtId,
+  slot: CinematicArtSlot,
+): CinematicArt {
+  const character = getCinematicCharacter(characterId)
+  const arts = character.arts
+  if (arts.length === 0) {
+    return resolveCinematicArt(characterId, preferredArtId)
+  }
+  const preferred = resolveCinematicArt(characterId, preferredArtId)
+  const start = Math.max(
+    0,
+    arts.findIndex((a) => a.id === preferred.id),
+  )
+  const offset = SLOT_OFFSET[slot] % arts.length
+  return arts[(start + offset) % arts.length]
+}
