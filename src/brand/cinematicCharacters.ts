@@ -15,6 +15,8 @@ export interface CinematicArt {
   characterId: CinematicCharacterId
   label: string
   src: string
+  /** Ancla de encuadre (cara/torso) para object-fit: cover. */
+  objectPosition: string
 }
 
 export interface CinematicCharacter {
@@ -38,18 +40,22 @@ export const CINEMATIC_CHARACTERS: CinematicCharacter[] = [
         characterId: 'ippo',
         label: 'Vendajes',
         src: '/design-b/characters/ippo/wraps.jpg',
+        objectPosition: '50% 10%',
       },
       {
         id: 'ippo-punch',
         characterId: 'ippo',
         label: 'Gancho',
         src: '/design-b/characters/ippo/punch.jpg',
+        // Cara arriba-centro; el guante grande queda a la izquierda.
+        objectPosition: '58% 12%',
       },
       {
         id: 'ippo-towel',
         characterId: 'ippo',
         label: 'Toalla',
         src: '/design-b/characters/ippo/towel.jpg',
+        objectPosition: '50% 8%',
       },
     ],
   },
@@ -63,18 +69,23 @@ export const CINEMATIC_CHARACTERS: CinematicCharacter[] = [
         characterId: 'asta',
         label: 'Aura',
         src: '/design-b/characters/asta/sword-aura.jpg',
+        objectPosition: '52% 10%',
       },
       {
         id: 'asta-sword-energy',
         characterId: 'asta',
         label: 'Energía',
         src: '/design-b/characters/asta/sword-energy.jpg',
+        // Cara arriba; la espada ocupa el tercio inferior.
+        objectPosition: '54% 6%',
       },
       {
         id: 'asta-sword-shoulder',
         characterId: 'asta',
         label: 'Espada',
         src: '/design-b/characters/asta/sword-shoulder.jpg',
+        // Prioriza cara/torso; la hoja va a la derecha.
+        objectPosition: '44% 8%',
       },
     ],
   },
@@ -153,6 +164,17 @@ export function getCinematicCharacter(
 
 export function getCinematicArt(id: CinematicArtId): CinematicArt {
   return ALL_ARTS.find((a) => a.id === id) ?? ALL_ARTS[0]
+}
+
+/** Props de <img> para héroes cinematic (src + encuadre). */
+export function cinematicArtImgProps(art: CinematicArt): {
+  src: string
+  style: { objectPosition: string }
+} {
+  return {
+    src: art.src,
+    style: { objectPosition: art.objectPosition },
+  }
 }
 
 /** Si la art no pertenece al personaje, usa la primera del personaje. */

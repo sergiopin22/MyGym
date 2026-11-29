@@ -292,7 +292,11 @@ export function CinematicBottomNav({
           />
           <div className="b-more-sheet__panel">
             <div className="b-more-sheet__hero" aria-hidden>
-              <img src={art.src} alt="" />
+              <img
+                src={art.src}
+                alt=""
+                style={{ objectPosition: art.objectPosition }}
+              />
             </div>
             <div className="b-more-sheet__head">
               <p className="b-more-sheet__kicker">// Menú</p>

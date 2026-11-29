@@ -762,7 +762,11 @@ export function HomePage() {
                   aria-label="Personaje del Diseño B"
                   onClick={() => navigate('/progreso#temas')}
                 >
-                  <img src={art.src} alt="" />
+                  <img
+                    src={art.src}
+                    alt=""
+                    style={{ objectPosition: art.objectPosition }}
+                  />
                 </button>
               </div>
             </div>
@@ -828,7 +832,12 @@ export function HomePage() {
             {cinematic ? (
               <section className="b-home-cinematic-only">
                 <div className="b-hero-card">
-                  <img className="b-hero-card__art" src={art.src} alt="" />
+                  <img
+                    className="b-hero-card__art"
+                    src={art.src}
+                    alt=""
+                    style={{ objectPosition: art.objectPosition }}
+                  />
                   <div className="b-hero-card__mask" aria-hidden />
                   <div className="b-hero-card__copy">
                     <p className="b-hero-card__kicker">
@@ -1143,6 +1152,7 @@ export function HomePage() {
               activeProgressPct={activeProgressPct}
               todayDone={todayDone}
               artSrc={semanaArt.src}
+              artPosition={semanaArt.objectPosition}
               refreshKey={
                 goalRefresh +
                 (completedToday ? 1 : 0) +
@@ -1239,6 +1249,7 @@ export function HomePage() {
           cinematic ? (
             <CinematicMeta
               artSrc={metaArt.src}
+              artPosition={metaArt.objectPosition}
               refreshKey={goalRefresh}
               recoveryDayId={recoveryDay?.id ?? null}
               onSelectRecoveryDay={(day, date) => {

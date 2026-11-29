@@ -14,6 +14,7 @@ import { ConstancyGoalCard } from './ConstancyGoalCard'
 
 interface CinematicMetaProps {
   artSrc: string
+  artPosition?: string
   refreshKey?: number
   recoveryDayId?: string | null
   onSelectRecoveryDay?: (day: RoutineDay, date: string) => void
@@ -105,6 +106,7 @@ function CircumferenceRing({
 
 export function CinematicMeta({
   artSrc,
+  artPosition = '50% 12%',
   refreshKey = 0,
   recoveryDayId,
   onSelectRecoveryDay,
@@ -254,7 +256,12 @@ export function CinematicMeta({
   return (
     <section className="b-meta">
       <div className="b-meta-hero">
-        <img src={artSrc} alt="" className="b-meta-hero__art" />
+        <img
+          src={artSrc}
+          alt=""
+          className="b-meta-hero__art"
+          style={{ objectPosition: artPosition }}
+        />
         <div className="b-meta-hero__mask" aria-hidden />
         <div className="b-meta-hero__copy">
           <p className="b-meta-hero__kicker">// Mi meta</p>

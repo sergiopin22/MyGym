@@ -17,6 +17,7 @@ interface CinematicSemanaProps {
   activeProgressPct: number
   todayDone: boolean
   artSrc: string
+  artPosition?: string
   refreshKey?: number
   todayChipRef: RefObject<HTMLButtonElement | null>
   onToggleDay: (day: RoutineDay) => void
@@ -152,6 +153,7 @@ export function CinematicSemana({
   activeProgressPct,
   todayDone,
   artSrc,
+  artPosition = '50% 12%',
   refreshKey = 0,
   todayChipRef,
   onToggleDay,
@@ -208,7 +210,12 @@ export function CinematicSemana({
   return (
     <section className="b-semana">
       <div className="b-semana-hero">
-        <img src={artSrc} alt="" className="b-semana-hero__art" />
+        <img
+          src={artSrc}
+          alt=""
+          className="b-semana-hero__art"
+          style={{ objectPosition: artPosition }}
+        />
         <div className="b-semana-hero__mask" aria-hidden />
         <div className="b-semana-hero__copy">
           <p className="b-semana-hero__kicker">Mapa semanal</p>

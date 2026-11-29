@@ -83,7 +83,11 @@ export function RoutinesPage() {
     <div className="space-y-5">
       {cinematic ? (
         <section className="b-routines-hero">
-          <img src={art.src} alt="" />
+          <img
+            src={art.src}
+            alt=""
+            style={{ objectPosition: art.objectPosition }}
+          />
           <div className="b-routines-hero__mask" aria-hidden />
           <div className="b-routines-hero__copy">
             <p className="focus-home-kicker">// Plan</p>

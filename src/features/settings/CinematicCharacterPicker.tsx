@@ -63,7 +63,11 @@ export function CinematicCharacterPicker() {
 
       <div className="b-char-gallery">
         <div className="b-char-gallery__preview">
-          <img src={art.src} alt={`${character.name} — ${art.label}`} />
+          <img
+            src={art.src}
+            alt={`${character.name} — ${art.label}`}
+            style={{ objectPosition: art.objectPosition }}
+          />
         </div>
 
         <div className="b-char-gallery__chars">
@@ -99,7 +103,11 @@ export function CinematicCharacterPicker() {
               aria-label={a.label}
               onClick={() => pickArt(a.id)}
             >
-              <img src={a.src} alt="" />
+              <img
+                src={a.src}
+                alt=""
+                style={{ objectPosition: a.objectPosition }}
+              />
             </button>
           ))}
         </div>
