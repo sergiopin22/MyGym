@@ -243,6 +243,8 @@ export interface SessionSummary {
   completedExercises: number
   totalExercises: number
   totalSetsCompleted: number
+  /** Volumen Σ (peso × reps) de series completadas, en lb */
+  totalVolumeLb: number
   muscleGroups: string[]
   isRecovery?: boolean
   recoveredDayLabel?: string

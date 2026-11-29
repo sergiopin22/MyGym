@@ -80,6 +80,20 @@ export function WorkoutPage() {
               (acc, e) => acc + e.sets.filter((x) => x.completed).length,
               0,
             ),
+            totalVolumeLb: s.exercises.reduce(
+              (acc, e) =>
+                acc +
+                e.sets
+                  .filter((x) => x.completed)
+                  .reduce(
+                    (sum, x) =>
+                      sum +
+                      (typeof x.weight === 'number' ? x.weight : 0) *
+                        (typeof x.reps === 'number' ? x.reps : 0),
+                    0,
+                  ),
+              0,
+            ),
             muscleGroups: s.muscleGroups,
             isRecovery: s.isRecovery,
             recoveredDayLabel: s.recoveredDayLabel,

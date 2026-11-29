@@ -497,12 +497,39 @@ export function HomePage() {
   const sessionBody = (
     <>
       {isRestDay && !sessionForSelected && !completedTodayForSelected ? (
-        <div className="space-y-2 text-center py-2">
-          <span className="text-4xl" aria-hidden>
-            😴
+        <div className="b-runway-rest focus-runway__empty space-y-2 text-center py-2">
+          <span className="b-runway-rest__icon text-4xl" aria-hidden>
+            {cinematic ? (
+              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
+                <circle
+                  cx="8"
+                  cy="7.2"
+                  r="2"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                />
+                <path
+                  d="M4 18.2V12A2.2 2.2 0 0 1 6.2 9.8H20v8.4"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M4 14.2h16M4 18.2h16"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              '😴'
+            )}
           </span>
-          <h2 className="font-display text-xl font-bold">Día de descanso</h2>
-          <p className="text-sm text-muted">
+          <h2 className="b-runway-rest__title font-display text-xl font-bold">
+            Día de descanso
+          </h2>
+          <p className="b-runway-rest__sub text-sm text-muted">
             {isTodaySelected
               ? `Hoy (${todayDateLabel}) no toca gym. Descansa y vuelve fuerte el próximo entreno.`
               : `${selectedDateLabel} está marcado como descanso.`}
@@ -1005,12 +1032,54 @@ export function HomePage() {
               </div>
             ) : null}
 
-            <section className="focus-runway">
+            <section
+              className={[
+                'focus-runway',
+                cinematic ? 'b-runway' : '',
+                isRestDay && !sessionForSelected && !completedTodayForSelected
+                  ? 'b-runway--rest'
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               <p className="focus-runway__label">Pista de ejercicios</p>
               {isRestDay && !sessionForSelected && !completedTodayForSelected ? (
-                <div className="focus-runway__empty">
-                  <span aria-hidden>😴</span>
-                  <p>Día de descanso</p>
+                <div className="focus-runway__empty b-runway-rest">
+                  <span className="b-runway-rest__icon" aria-hidden>
+                    {cinematic ? (
+                      <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
+                        <circle
+                          cx="8"
+                          cy="7.2"
+                          r="2"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                        />
+                        <path
+                          d="M4 18.2V12A2.2 2.2 0 0 1 6.2 9.8H20v8.4"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M4 14.2h16M4 18.2h16"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    ) : (
+                      '😴'
+                    )}
+                  </span>
+                  <p className="b-runway-rest__title">Día de descanso</p>
+                  <p className="b-runway-rest__sub">
+                    {isTodaySelected
+                      ? `Hoy (${todayDateLabel}) no toca gym. Descansa y vuelve fuerte el próximo entreno.`
+                      : `${selectedDateLabel} está marcado como descanso.`}
+                  </p>
                 </div>
               ) : displayExercises.length > 0 ? (
                 <ol className="focus-runway__list">

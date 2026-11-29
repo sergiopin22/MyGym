@@ -2370,10 +2370,17 @@ function toSummary(session: WorkoutSession): SessionSummary {
   const completedExercises = session.exercises.filter(
     (e) => e.status === 'completed',
   ).length
-  const totalSetsCompleted = session.exercises.reduce(
-    (acc, e) => acc + e.sets.filter((s) => s.completed).length,
-    0,
-  )
+  let totalSetsCompleted = 0
+  let totalVolumeLb = 0
+  for (const e of session.exercises) {
+    for (const s of e.sets) {
+      if (!s.completed) continue
+      totalSetsCompleted += 1
+      const w = typeof s.weight === 'number' ? s.weight : 0
+      const r = typeof s.reps === 'number' ? s.reps : 0
+      totalVolumeLb += w * r
+    }
+  }
   return {
     sessionId: session.id,
     date: session.date,
@@ -2382,6 +2389,7 @@ function toSummary(session: WorkoutSession): SessionSummary {
     completedExercises,
     totalExercises: session.exercises.length,
     totalSetsCompleted,
+    totalVolumeLb,
     muscleGroups: session.muscleGroups,
     isRecovery: session.isRecovery,
     recoveredDayLabel: session.recoveredDayLabel,
