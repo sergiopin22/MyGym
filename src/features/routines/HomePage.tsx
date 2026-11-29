@@ -31,6 +31,7 @@ import { useTheme } from '../../context/ThemeProvider'
 import { useCinematicArt } from '../../hooks/useCinematicArt'
 import { CinematicHoyExtras } from './CinematicHoyExtras'
 import { CinematicSemana } from './CinematicSemana'
+import { CinematicMeta } from './CinematicMeta'
 
 function sortDays(days: RoutineDay[]): RoutineDay[] {
   const order = [1, 2, 3, 4, 5, 6, 0]
@@ -1164,18 +1165,25 @@ export function HomePage() {
         ) : null}
 
         {focusDeck === 'meta' ? (
+          cinematic ? (
+            <CinematicMeta
+              artSrc={art.src}
+              refreshKey={goalRefresh}
+              recoveryDayId={recoveryDay?.id ?? null}
+              onSelectRecoveryDay={(day, date) => {
+                handleSelectRecoveryDay(day, date)
+                setWeekExpanded(day.weekday)
+                setFocusDeck('semana')
+              }}
+              onClearRecovery={handleClearRecovery}
+            />
+          ) : (
           <section className="focus-meta-deck">
             <header className="focus-meta-deck__hero">
-              <p className="focus-home-kicker">
-                {cinematic ? '// Mi meta' : 'Vault'}
-              </p>
-              <h2 className="focus-meta-deck__title">
-                {cinematic ? 'Construye la versión más fuerte' : 'La racha'}
-              </h2>
+              <p className="focus-home-kicker">Vault</p>
+              <h2 className="focus-meta-deck__title">La racha</h2>
               <p className="focus-page-sub">
-                {cinematic
-                  ? 'Tu meta de constancia. Sin XP ni niveles: solo disciplina.'
-                  : 'Un solo número. Un premio. Sin ruido.'}
+                Un solo número. Un premio. Sin ruido.
               </p>
             </header>
             <ConstancyGoalCard
@@ -1189,6 +1197,7 @@ export function HomePage() {
               refreshKey={goalRefresh}
             />
           </section>
+          )
         ) : null}
       </div>
       </>

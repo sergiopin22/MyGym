@@ -38,6 +38,10 @@ interface ConstancyGoalCardProps {
   recoveryDayId?: string | null
   onClearRecovery?: () => void
   refreshKey?: number
+  /** Abre en crear (Diseño B → Actualizar meta) */
+  initialMode?: 'view' | 'create' | 'rules'
+  /** Tras guardar o cancelar el formulario de crear (Diseño B) */
+  onExitCreate?: () => void
 }
 
 export function ConstancyGoalCard({
@@ -45,10 +49,12 @@ export function ConstancyGoalCard({
   recoveryDayId,
   onClearRecovery,
   refreshKey = 0,
+  initialMode = 'view',
+  onExitCreate,
 }: ConstancyGoalCardProps) {
   const [goal, setGoal] = useState<ConstancyGoal | null>(null)
   const [loading, setLoading] = useState(true)
-  const [mode, setMode] = useState<'view' | 'create' | 'rules'>('view')
+  const [mode, setMode] = useState<'view' | 'create' | 'rules'>(initialMode)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -124,6 +130,7 @@ export function ConstancyGoalCard({
       setGoal(created)
       setMode('view')
       await reload()
+      onExitCreate?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo crear la meta')
     } finally {
@@ -466,7 +473,10 @@ export function ConstancyGoalCard({
               <Button
                 fullWidth
                 variant="secondary"
-                onClick={() => setMode('view')}
+                onClick={() => {
+                  setMode('view')
+                  onExitCreate?.()
+                }}
                 disabled={saving}
               >
                 Cancelar
