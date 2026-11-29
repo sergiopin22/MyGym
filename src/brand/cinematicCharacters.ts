@@ -201,10 +201,12 @@ export type CinematicArtSlot =
   | 'rutinas'
   | 'more'
   | 'avatar'
+  | 'discos'
 
 const SLOT_OFFSET: Record<CinematicArtSlot, number> = {
   hoy: 0,
   avatar: 0,
+  discos: 0,
   semana: 1,
   historial: 1,
   rutinas: 1,

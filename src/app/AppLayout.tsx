@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { isBackupReminderDue } from '../db/backup'
 import { useSafeAreaInsets } from '../hooks/useSafeAreaInsets'
 import { useTheme } from '../context/ThemeProvider'
@@ -24,10 +24,15 @@ export function AppLayout() {
   const { top, standalone } = useSafeAreaInsets()
   const isDesktop = useIsDesktopLg()
   const { uiLayout } = useTheme()
+  const location = useLocation()
   const cinematic = uiLayout === 'cinematic'
-  const contentTop = isDesktop
-    ? Math.max(top + 18, 28)
-    : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
+  const immersivePlates =
+    cinematic && !isDesktop && location.pathname === '/discos'
+  const contentTop = immersivePlates
+    ? Math.max(top, standalone ? 12 : 0)
+    : isDesktop
+      ? Math.max(top + 18, 28)
+      : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
 
   return (
     <div
@@ -45,7 +50,10 @@ export function AppLayout() {
           className={[
             'focus-main min-h-0 flex-1 overflow-y-auto overscroll-contain lg:mx-auto lg:w-full lg:max-w-6xl lg:px-6 lg:pb-10 xl:px-10',
             cinematic ? 'pb-32' : 'pb-28',
-          ].join(' ')}
+            immersivePlates ? 'focus-main--plates' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           style={{ paddingTop: contentTop }}
         >
           <Outlet />
