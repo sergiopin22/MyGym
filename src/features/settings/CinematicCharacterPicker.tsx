@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Card } from '../../components/Card'
 import {
   CINEMATIC_CHARACTERS,
+  applyCinematicAccentArt,
   getCinematicArt,
   getStoredCinematicArtId,
   getStoredCinematicCharacterId,
@@ -90,7 +91,9 @@ export function CinematicCharacterPicker() {
         </div>
 
         <div className="b-char-gallery__arts">
-          {character.arts.map((a) => (
+          {character.arts.map((raw) => {
+            const a = applyCinematicAccentArt(raw)
+            return (
             <button
               key={a.id}
               type="button"
@@ -109,7 +112,8 @@ export function CinematicCharacterPicker() {
                 style={{ objectPosition: a.objectPosition }}
               />
             </button>
-          ))}
+            )
+          })}
         </div>
       </div>
     </Card>

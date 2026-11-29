@@ -1,5 +1,7 @@
 /** Galería de personajes exclusiva del Diseño B (cinematic). */
 
+import { getStoredCinematicAccent } from './cinematicAccent'
+
 export type CinematicCharacterId = 'ippo' | 'asta'
 
 export type CinematicArtId =
@@ -163,7 +165,7 @@ export function getCinematicCharacter(
 }
 
 export function getCinematicArt(id: CinematicArtId): CinematicArt {
-  return ALL_ARTS.find((a) => a.id === id) ?? ALL_ARTS[0]
+  return applyCinematicAccentArt(ALL_ARTS.find((a) => a.id === id) ?? ALL_ARTS[0])
 }
 
 /** Props de <img> para héroes cinematic (src + encuadre). */
@@ -183,7 +185,9 @@ export function resolveCinematicArt(
   artId: CinematicArtId,
 ): CinematicArt {
   const character = getCinematicCharacter(characterId)
-  return character.arts.find((a) => a.id === artId) ?? character.arts[0]
+  return applyCinematicAccentArt(
+    character.arts.find((a) => a.id === artId) ?? character.arts[0],
+  )
 }
 
 /**
@@ -233,5 +237,54 @@ export function resolveCinematicArtForSlot(
     arts.findIndex((a) => a.id === preferred.id),
   )
   const offset = SLOT_OFFSET[slot] % arts.length
-  return arts[(start + offset) % arts.length]
+  return applyCinematicAccentArt(arts[(start + offset) % arts.length])
+}
+
+/**
+ * Ilustración según el color del Diseño B.
+ * Azul conserva el set actual e integra el póster del ring en azul.
+ * Rojo usa las ilustraciones hechas para ese color.
+ */
+const ACCENT_ART: Record<
+  'blue' | 'red',
+  Partial<Record<CinematicArtId, Pick<CinematicArt, 'src' | 'objectPosition'>>>
+> = {
+  blue: {
+    'ippo-wraps': {
+      src: '/design-b/characters/ippo/blue-ring.webp',
+      objectPosition: '50% 28%',
+    },
+  },
+  red: {
+    'ippo-punch': {
+      src: '/design-b/characters/ippo/red-guard.webp',
+      objectPosition: '74% 20%',
+    },
+    'ippo-towel': {
+      src: '/design-b/characters/ippo/red-punch.webp',
+      objectPosition: '58% 16%',
+    },
+    'ippo-wraps': {
+      src: '/design-b/characters/ippo/red-ring.webp',
+      objectPosition: '50% 28%',
+    },
+    'asta-sword-aura': {
+      src: '/design-b/characters/asta/red-wide.webp',
+      objectPosition: '72% 18%',
+    },
+    'asta-sword-energy': {
+      src: '/design-b/characters/asta/red-vertical.webp',
+      objectPosition: '50% 12%',
+    },
+    'asta-sword-shoulder': {
+      src: '/design-b/characters/asta/red-vertical.webp',
+      objectPosition: '48% 10%',
+    },
+  },
+}
+
+export function applyCinematicAccentArt(art: CinematicArt): CinematicArt {
+  const look = ACCENT_ART[getStoredCinematicAccent()][art.id]
+  if (!look) return art
+  return { ...art, src: look.src, objectPosition: look.objectPosition }
 }

@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
+import { CINEMATIC_ART_CHANGE_EVENT } from '../brand/cinematicCharacters'
+import { getStoredCinematicAccent } from '../brand/cinematicAccent'
 import { useTheme } from '../context/ThemeProvider'
 import {
+  CINEMATIC_LOGO_RED_SRC,
   CINEMATIC_LOGO_SRC,
   CINEMATIC_LOGO_WIDE_SRC,
 } from '../ui/cinematicBrand'
@@ -24,6 +28,15 @@ export function AppBrandLogo({
 }: AppBrandLogoProps) {
   const { uiLayout } = useTheme()
   const cinematic = uiLayout === 'cinematic'
+  const [accent, setAccent] = useState(getStoredCinematicAccent)
+
+  useEffect(() => {
+    function sync() {
+      setAccent(getStoredCinematicAccent())
+    }
+    window.addEventListener(CINEMATIC_ART_CHANGE_EVENT, sync)
+    return () => window.removeEventListener(CINEMATIC_ART_CHANGE_EVENT, sync)
+  }, [])
 
   if (!cinematic) {
     if (variant === 'css') {
@@ -56,7 +69,12 @@ export function AppBrandLogo({
     )
   }
 
-  const src = variant === 'wide' ? CINEMATIC_LOGO_WIDE_SRC : CINEMATIC_LOGO_SRC
+  const src =
+    accent === 'red'
+      ? CINEMATIC_LOGO_RED_SRC
+      : variant === 'wide'
+        ? CINEMATIC_LOGO_WIDE_SRC
+        : CINEMATIC_LOGO_SRC
   return (
     <span className={['b-logo desktop-sidebar__brand-b-logo', className]
       .filter(Boolean)

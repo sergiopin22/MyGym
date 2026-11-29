@@ -2,6 +2,7 @@
 
 export const CINEMATIC_LOGO_SRC = '/design-b/brand/logo.png'
 export const CINEMATIC_LOGO_WIDE_SRC = '/design-b/brand/logo-wide.png'
+export const CINEMATIC_LOGO_RED_SRC = '/design-b/brand/logo-red.png'
 export const CINEMATIC_APP_ICON_SRC = '/design-b/brand/app-icon.jpg'
 
 const FOCUS_FAVICON_PNG = '/favicon.png'

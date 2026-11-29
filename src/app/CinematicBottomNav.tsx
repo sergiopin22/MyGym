@@ -2,11 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { PrPanel } from '../features/routines/PrPanel'
 import { PlateCalcIcon } from '../features/tools/PlateCalculator'
-import {
-  resolveCinematicArtForSlot,
-  getStoredCinematicArtId,
-  getStoredCinematicCharacterId,
-} from '../brand/cinematicCharacters'
+import { useCinematicArt } from '../hooks/useCinematicArt'
 
 interface CinematicBottomNavProps {
   showBackupBadge?: boolean
@@ -225,11 +221,7 @@ export function CinematicBottomNav({
   const location = useLocation()
   const navigate = useNavigate()
 
-  const art = resolveCinematicArtForSlot(
-    getStoredCinematicCharacterId(),
-    getStoredCinematicArtId(),
-    'more',
-  )
+  const { art } = useCinematicArt('more')
 
   useEffect(() => {
     if (!moreOpen && !prsOpen) return

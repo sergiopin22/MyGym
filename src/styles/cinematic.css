@@ -1084,7 +1084,7 @@ html[data-ui-layout='cinematic'] .b-semana-hero__title {
 }
 
 html[data-ui-layout='cinematic'] .b-semana-hero__title span {
-  color: #2ea2ff;
+  color: var(--b-blue-light);
 }
 
 html[data-ui-layout='cinematic'] .b-semana-hero__sub {
@@ -1507,7 +1507,7 @@ html[data-ui-layout='cinematic'] .b-meta-hero__title {
 }
 
 html[data-ui-layout='cinematic'] .b-meta-hero__title span {
-  color: #2ea2ff;
+  color: var(--b-blue-light);
 }
 
 html[data-ui-layout='cinematic'] .b-meta-loading {
