@@ -77,7 +77,7 @@ export function LoginPage() {
             </div>
           ) : (
             <img
-              src="/brand/my-gym-logo.png"
+              src="/brand/my-gym-logo.webp"
               alt="My Gym"
               className="mx-auto h-48 w-auto max-w-[14rem] object-contain lg:h-56 lg:max-w-[16rem]"
             />

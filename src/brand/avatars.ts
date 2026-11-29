@@ -23,7 +23,7 @@ export const BRAND_AVATARS: BrandAvatar[] = [
     id: 'luffy',
     name: 'Luffy',
     tagline: 'Gear up',
-    src: '/brand/luffy.gif',
+    src: '/brand/luffy.webp',
     fit: 'cover',
   },
   {
@@ -37,7 +37,7 @@ export const BRAND_AVATARS: BrandAvatar[] = [
     id: 'zoro',
     name: 'Zoro',
     tagline: 'Sin rendirse',
-    src: '/brand/zoro.gif',
+    src: '/brand/zoro.webp',
     fit: 'cover',
   },
 ]

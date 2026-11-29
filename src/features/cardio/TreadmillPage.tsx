@@ -583,7 +583,7 @@ function CinematicTreadmill() {
           <h1 className="b-run-hero__title">Caminadora</h1>
         </div>
         <img
-          src="/design-b/tools/treadmill.png"
+          src="/design-b/tools/treadmill.webp"
           alt=""
           className="b-run-hero__img"
         />

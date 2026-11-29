@@ -165,7 +165,7 @@ export function PlateCalculator({ onClose, compact = false }: PlateCalculatorPro
             <h1 className="b-plates-hero__title">Discos</h1>
           </div>
           <img
-            src="/design-b/tools/plates.png"
+            src="/design-b/tools/plates.webp"
             alt=""
             className="b-plates-hero__mark"
           />

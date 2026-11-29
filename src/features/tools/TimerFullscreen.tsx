@@ -209,7 +209,7 @@ export function TimerFullscreen({
         <div className="timer-fs__ippo-gif-wrap">
           <img
             className="timer-fs__ippo-gif"
-            src="/brand/ippo-makunouchi.gif"
+            src="/brand/ippo-makunouchi.webp"
             alt="Ippo Makunouchi"
             draggable={false}
             decoding="async"

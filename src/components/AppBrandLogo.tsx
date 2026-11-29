@@ -37,7 +37,7 @@ export function AppBrandLogo({
     }
     return (
       <img
-        src="/brand/my-gym-logo.png"
+        src="/brand/my-gym-logo.webp"
         alt={alt === 'MyGym' ? 'Mi Gym' : alt}
         className={['desktop-sidebar__brand-focus-logo', imgClassName]
           .filter(Boolean)
