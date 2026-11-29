@@ -3539,7 +3539,7 @@ html[data-ui-layout='cinematic'] .b-run-main {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  padding: 0 var(--b-page-padding);
+  padding: 0.35rem var(--b-page-padding) 0;
 }
 
 html[data-ui-layout='cinematic'] .b-run-hero {
@@ -3551,7 +3551,7 @@ html[data-ui-layout='cinematic'] .b-run-hero {
   overflow: visible;
   margin-left: calc(var(--b-page-padding) * -1);
   margin-right: calc(var(--b-page-padding) * -1);
-  padding: 0.45rem var(--b-page-padding) 0.65rem;
+  padding: 0.55rem var(--b-page-padding) 0.7rem;
   border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 28%, var(--b-border));
   background:
     radial-gradient(80% 140% at 92% 40%, rgba(0, 140, 255, 0.34), transparent 58%),
