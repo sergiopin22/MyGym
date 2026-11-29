@@ -27,7 +27,11 @@ import {
   type PrCountUpPayload,
 } from './PrCountUpPop'
 import { WorkoutExerciseCard } from './WorkoutExerciseCard'
-import { WorkoutPendingJump } from './WorkoutPendingJump'
+import {
+  WorkoutPendingJump,
+  WorkoutPendingRail,
+  WorkoutPendingSheet,
+} from './WorkoutPendingJump'
 import { WorkoutPlateFab } from './WorkoutPlateFab'
 import { WorkoutRestTimer } from './WorkoutRestTimer'
 import { PageHeader } from '../../ui/PageHeader'
@@ -46,6 +50,7 @@ export function WorkoutPage() {
   const [livePrPop, setLivePrPop] = useState<PrCountUpPayload | null>(null)
   const [pendingCursor, setPendingCursor] = useState(0)
   const [jumpDirection, setJumpDirection] = useState<'up' | 'down'>('down')
+  const [pendingSheetOpen, setPendingSheetOpen] = useState(false)
   const [restOfferToken, setRestOfferToken] = useState(0)
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
@@ -115,6 +120,15 @@ export function WorkoutPage() {
     setPendingCursor(0)
   }, [pendingCount, session?.id])
 
+  useEffect(() => {
+    if (pendingCount === 0) setPendingSheetOpen(false)
+  }, [pendingCount])
+
+  const pendingItems = useMemo(
+    () => unresolved.map((ex) => ({ id: ex.id, name: ex.name })),
+    [unresolved],
+  )
+
   const refreshJumpDirection = useCallback(() => {
     if (unresolved.length === 0) {
       setJumpDirection('down')
@@ -141,14 +155,19 @@ export function WorkoutPage() {
     return () => scroller.removeEventListener('scroll', refreshJumpDirection)
   }, [refreshJumpDirection])
 
+  function jumpToExercise(exerciseId: string) {
+    const target = document.getElementById(`workout-ex-${exerciseId}`)
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const index = unresolved.findIndex((ex) => ex.id === exerciseId)
+    if (index >= 0) setPendingCursor(index + 1)
+    window.setTimeout(() => refreshJumpDirection(), 320)
+  }
+
   function jumpToNextPending() {
     if (unresolved.length === 0) return
     const index = pendingCursor % unresolved.length
     const next = unresolved[index]
-    const target = document.getElementById(`workout-ex-${next.id}`)
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setPendingCursor(index + 1)
-    window.setTimeout(() => refreshJumpDirection(), 320)
+    jumpToExercise(next.id)
   }
 
   async function handleFinish() {
@@ -398,13 +417,18 @@ export function WorkoutPage() {
                   <button
                     type="button"
                     className="workout-pending-chip"
-                    onClick={jumpToNextPending}
+                    aria-expanded={pendingSheetOpen}
+                    onClick={() => setPendingSheetOpen((open) => !open)}
                   >
                     Faltan {pendingCount}
-                    <span aria-hidden>{jumpDirection === 'up' ? '↑' : '↓'}</span>
+                    <span aria-hidden>▾</span>
                   </button>
                 ) : null}
               </div>
+              <WorkoutPendingRail
+                items={pendingItems}
+                onSelect={jumpToExercise}
+              />
             </div>
           </div>
           <ProgressBar value={resolvedCount} max={Math.max(exercises.length, 1)} />
@@ -460,6 +484,12 @@ export function WorkoutPage() {
         </div>
       </div>
       <WorkoutRestTimer offerToken={restOfferToken} />
+      <WorkoutPendingSheet
+        open={pendingSheetOpen}
+        items={pendingItems}
+        onSelect={jumpToExercise}
+        onClose={() => setPendingSheetOpen(false)}
+      />
       <WorkoutPendingJump
         pendingCount={pendingCount}
         direction={jumpDirection}
