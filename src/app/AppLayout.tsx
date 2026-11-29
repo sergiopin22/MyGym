@@ -30,14 +30,13 @@ export function AppLayout() {
     cinematic && !isDesktop && location.pathname === '/discos'
   const immersiveRun =
     cinematic && !isDesktop && location.pathname === '/caminadora'
-  const contentTop = immersivePlates
+  // Mismo safe-area que Discos (ya probado en iPhone).
+  const immersiveTool = immersivePlates || immersiveRun
+  const contentTop = immersiveTool
     ? Math.max(top, standalone ? 12 : 0)
-    : immersiveRun
-      ? // Deja el notch/status bar libres para que el hero se vea entero.
-        Math.max(top + (standalone ? 18 : 22), standalone ? 58 : 52)
-      : isDesktop
-        ? Math.max(top + 18, 28)
-        : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
+    : isDesktop
+      ? Math.max(top + 18, 28)
+      : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
 
   return (
     <div

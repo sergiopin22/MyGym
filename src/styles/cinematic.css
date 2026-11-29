@@ -3524,96 +3524,30 @@ html[data-ui-layout='cinematic'] .focus-main--run {
 }
 
 html[data-ui-layout='cinematic'] .b-run {
-  display: flex;
-  flex-direction: column;
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   height: 100%;
   background:
-    radial-gradient(120% 55% at 100% 0%, rgba(0, 90, 210, 0.2), transparent 55%),
+    radial-gradient(120% 55% at 100% 0%, rgba(0, 90, 210, 0.22), transparent 55%),
     linear-gradient(180deg, #080d15 0%, #05070b 100%);
 }
 
-html[data-ui-layout='cinematic'] .b-run-main {
+html[data-ui-layout='cinematic'] .b-run-body {
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.35rem var(--b-page-padding) 0;
+  gap: 0.5rem;
+  padding: 0.55rem var(--b-page-padding) 0.35rem;
 }
 
-html[data-ui-layout='cinematic'] .b-run-hero {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.55rem;
-  overflow: visible;
-  margin-left: calc(var(--b-page-padding) * -1);
-  margin-right: calc(var(--b-page-padding) * -1);
-  padding: 0.55rem var(--b-page-padding) 0.7rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-brand) 28%, var(--b-border));
-  background:
-    radial-gradient(80% 140% at 92% 40%, rgba(0, 140, 255, 0.34), transparent 58%),
-    linear-gradient(180deg, #121a28 0%, #080d15 100%);
-}
-
-html[data-ui-layout='cinematic'] .b-run-hero__copy {
-  position: relative;
-  z-index: 2;
-  min-width: 0;
-  flex: 1 1 auto;
-  max-width: 58%;
+html[data-ui-layout='cinematic'] .b-run-actions {
+  flex-shrink: 0;
   display: grid;
-  gap: 0.22rem;
-  padding-bottom: 0.15rem;
-}
-
-html[data-ui-layout='cinematic'] .b-run-hero__kicker {
-  margin: 0.1rem 0 0;
-  display: inline-flex;
-  width: fit-content;
-  padding: 0.14rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, transparent);
-  border-radius: 999px;
-  font-size: 0.58rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--b-cyan);
-  background: rgba(0, 40, 90, 0.45);
-}
-
-html[data-ui-layout='cinematic'] .b-run-hero__title {
-  margin: 0.1rem 0 0;
-  font-family: var(--b-font-display);
-  font-size: clamp(1.45rem, 6.2vw, 1.85rem);
-  font-weight: 800;
-  font-style: italic;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-html[data-ui-layout='cinematic'] .b-run-hero__sub {
-  margin: 0.15rem 0 0;
-  font-size: 0.7rem;
-  line-height: 1.35;
-  color: var(--b-text-secondary);
-}
-
-html[data-ui-layout='cinematic'] .b-run-hero__art {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 auto;
-  align-self: center;
-  width: min(40vw, 8.8rem);
-  height: auto;
-  max-height: 5.8rem;
-  margin-right: -0.15rem;
-  pointer-events: none;
-  object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 0 18px rgba(0, 168, 255, 0.55));
+  gap: 0.35rem;
+  padding: 0.25rem var(--b-page-padding) 0.45rem;
 }
 
 html[data-ui-layout='cinematic'] .b-run-stats {
@@ -3814,12 +3748,6 @@ html[data-ui-layout='cinematic'] .b-run-action--wide {
   width: 100%;
 }
 
-html[data-ui-layout='cinematic'] .b-run-footer {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.1rem;
-}
-
 html[data-ui-layout='cinematic'] .b-run-edit-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3911,9 +3839,9 @@ html[data-ui-layout='cinematic'] .b-run-history {
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
-  margin-top: 0.35rem;
   padding: 0.35rem var(--b-page-padding) 0;
   border-top: 1px solid color-mix(in srgb, var(--color-brand) 22%, var(--b-border));
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 11, 0.5) 18%);
 }
 
 html[data-ui-layout='cinematic'] .b-run-history__label {
@@ -3934,7 +3862,7 @@ html[data-ui-layout='cinematic'] .b-run-history__scroll {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  padding-bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.15rem + env(safe-area-inset-bottom, 0px));
 }
 
 html[data-ui-layout='cinematic'] .b-run-history__empty {
@@ -3988,15 +3916,6 @@ html[data-ui-layout='cinematic'] .b-run-history__item strong {
 }
 
 @media (max-width: 360px) {
-  html[data-ui-layout='cinematic'] .b-run-hero__art {
-    width: min(38vw, 7.8rem);
-    max-height: 5.2rem;
-  }
-
-  html[data-ui-layout='cinematic'] .b-run-hero__sub {
-    display: none;
-  }
-
   html[data-ui-layout='cinematic'] .b-run-stat__value {
     font-size: 1rem;
   }

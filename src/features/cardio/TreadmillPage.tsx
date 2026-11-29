@@ -566,22 +566,19 @@ function CinematicTreadmill() {
 
   return (
     <div className="b-run">
-      <div className="b-run-main">
-        <header className="b-run-hero">
-          <div className="b-run-hero__copy">
-            <p className="b-run-hero__kicker">Focus · Cardio</p>
-            <h1 className="b-run-hero__title">Caminadora</h1>
-            <p className="b-run-hero__sub">
-              Cardio aparte — no cuenta para la meta de constancia.
-            </p>
-          </div>
-          <img
-            src="/design-b/tools/treadmill.png"
-            alt=""
-            className="b-run-hero__art"
-          />
-        </header>
+      <header className="b-plates-hero b-plates-hero--plain">
+        <div className="b-plates-hero__text">
+          <p className="b-plates-hero__kicker">// Cardio</p>
+          <h1 className="b-plates-hero__title">Caminadora</h1>
+        </div>
+        <img
+          src="/design-b/tools/treadmill.png"
+          alt=""
+          className="b-plates-hero__mark"
+        />
+      </header>
 
+      <div className="b-run-body">
         <section className="b-run-stats" aria-live="polite">
           <div className="b-run-stat">
             <span className="b-run-stat__icon">
@@ -707,51 +704,51 @@ function CinematicTreadmill() {
         ) : null}
         {flash ? <p className="b-run-flash">{flash}</p> : null}
         {error ? <p className="b-run-error">{error}</p> : null}
+      </div>
 
-        <div className="b-run-footer">
-          <button
-            type="button"
-            className="b-run-cta"
-            disabled={saving}
-            onClick={() => void handleCreate()}
-          >
-            <IconCheck />
-            {saving ? 'Guardando…' : 'Registrar caminadora'}
-          </button>
-          {editingId ? (
-            <div className="b-run-edit-actions">
-              <button
-                type="button"
-                className="b-run-action"
-                disabled={saving}
-                onClick={() => void handleUpdate()}
-              >
-                Guardar cambios
-              </button>
-              <button
-                type="button"
-                className="b-run-action b-run-action--danger"
-                disabled={saving}
-                onClick={() => void handleDelete()}
-              >
-                Eliminar
-              </button>
-            </div>
-          ) : null}
-          {editingId ? (
+      <div className="b-run-actions">
+        <button
+          type="button"
+          className="b-run-cta"
+          disabled={saving}
+          onClick={() => void handleCreate()}
+        >
+          <IconCheck />
+          {saving ? 'Guardando…' : 'Registrar caminadora'}
+        </button>
+        {editingId ? (
+          <div className="b-run-edit-actions">
             <button
               type="button"
-              className="b-run-action b-run-action--wide"
+              className="b-run-action"
               disabled={saving}
-              onClick={resetForm}
+              onClick={() => void handleUpdate()}
             >
-              Cancelar edición
+              Guardar cambios
             </button>
-          ) : null}
-          <Link to="/" className="b-run-home">
-            Ir a Inicio
-          </Link>
-        </div>
+            <button
+              type="button"
+              className="b-run-action b-run-action--danger"
+              disabled={saving}
+              onClick={() => void handleDelete()}
+            >
+              Eliminar
+            </button>
+          </div>
+        ) : null}
+        {editingId ? (
+          <button
+            type="button"
+            className="b-run-action b-run-action--wide"
+            disabled={saving}
+            onClick={resetForm}
+          >
+            Cancelar edición
+          </button>
+        ) : null}
+        <Link to="/" className="b-run-home">
+          Ir a Inicio
+        </Link>
       </div>
 
       <section className="b-run-history">
