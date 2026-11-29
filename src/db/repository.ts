@@ -3540,25 +3540,6 @@ export async function getRoutineExercisePRs(): Promise<
 > {
   const routine = await getActiveRoutine()
   const prs = await getAllExercisePRs()
-  const prByKey = new Map<string, ExercisePR>()
-  for (const p of prs) {
-    const baseName = p.gripName
-      ? p.exerciseName
-          .slice(
-            0,
-            Math.max(0, p.exerciseName.length - ` · ${p.gripName}`.length),
-          )
-          .trim()
-      : p.exerciseName
-    prByKey.set(
-      prStorageKey(
-        { name: baseName, machineId: p.machineId },
-        Boolean(p.withStraps),
-        p.gripName,
-      ),
-      p,
-    )
-  }
 
   const byKey = new Map<
     string,
@@ -3583,6 +3564,46 @@ export async function getRoutineExercisePRs(): Promise<
     }
   }
 
+  /** Misma máquina aunque el historial y la rutina tengan ids distintos. No escribe datos. */
+  function listIdentity(name: string, gripName?: string | null): string {
+    const base = normalizeExerciseName(name)
+    if (!base) return ''
+    return `${base}::${(gripName ?? '').trim().toLowerCase()}`
+  }
+
+  function prBase(pr: ExercisePR): string {
+    if (!pr.gripName) return pr.exerciseName
+    const suffix = ` · ${pr.gripName}`
+    if (!pr.exerciseName.endsWith(suffix)) return pr.exerciseName
+    return pr.exerciseName.slice(0, -suffix.length).trim()
+  }
+
+  function bestStoredPr(
+    name: string,
+    gripName: string | undefined,
+    withStraps: boolean,
+  ): ExercisePR | null {
+    const want = normalizeExerciseName(name)
+    const wantGrip = (gripName ?? '').trim().toLowerCase()
+    let best: ExercisePR | null = null
+    for (const pr of prs) {
+      if (normalizeExerciseName(prBase(pr)) !== want) continue
+      if ((pr.gripName ?? '').trim().toLowerCase() !== wantGrip) continue
+      if (Boolean(pr.withStraps) !== withStraps) continue
+      if (!best || isBetterPR(pr, best)) best = pr
+    }
+    return best
+  }
+
+  function keepBetter(
+    current: ExercisePR | null,
+    next: ExercisePR | null,
+  ): ExercisePR | null {
+    if (!next) return current
+    if (!current || isBetterPR(next, current)) return next
+    return current
+  }
+
   function upsertEntry(
     exerciseName: string,
     dayLabel: string | null,
@@ -3591,9 +3612,13 @@ export async function getRoutineExercisePRs(): Promise<
     muscleGroups: string[] = [],
     machineId?: string,
   ) {
-    const listKey = `${prMachineKey({ name: exerciseName, machineId })}::${(gripName ?? '').toLowerCase()}`
-    if (!prMachineKey({ name: exerciseName, machineId })) return
+    const listKey = listIdentity(exerciseName, gripName)
+    if (!listKey) return
     const label = gripName ? `${exerciseName} · ${gripName}` : exerciseName
+    const freePr = bestStoredPr(exerciseName, gripName, false)
+    const strapsPr = supportsStraps
+      ? bestStoredPr(exerciseName, gripName, true)
+      : null
     const existing = byKey.get(listKey)
     if (existing) {
       if (dayLabel && !existing.dayLabels.includes(dayLabel)) {
@@ -3601,9 +3626,11 @@ export async function getRoutineExercisePRs(): Promise<
       }
       if (supportsStraps) existing.supportsStraps = true
       addMuscles(existing.muscleGroups, muscleGroups)
+      existing.pr = keepBetter(existing.pr, freePr)
+      existing.prWithStraps = keepBetter(existing.prWithStraps, strapsPr)
+      if (!existing.machineId && machineId) existing.machineId = machineId
       return
     }
-    const machine = { name: exerciseName, machineId }
     byKey.set(listKey, {
       exerciseName: label,
       baseName: exerciseName,
@@ -3611,10 +3638,8 @@ export async function getRoutineExercisePRs(): Promise<
       gripName,
       dayLabels: dayLabel ? [dayLabel] : [],
       muscleGroups: [...muscleGroups],
-      pr: prByKey.get(prStorageKey(machine, false, gripName)) ?? null,
-      prWithStraps: supportsStraps
-        ? prByKey.get(prStorageKey(machine, true, gripName)) ?? null
-        : null,
+      pr: freePr,
+      prWithStraps: strapsPr,
       supportsStraps,
     })
   }
@@ -3649,20 +3674,29 @@ export async function getRoutineExercisePRs(): Promise<
           )
           .trim()
       : pr.exerciseName
-    const listKey = `${normalizeExerciseName(baseName)}::${(pr.gripName ?? '').toLowerCase()}`
-    if (!byKey.has(listKey)) {
-      byKey.set(listKey, {
-        exerciseName: pr.exerciseName,
-        baseName,
-        machineId: pr.machineId,
-        gripName: pr.gripName,
-        dayLabels: [],
-        muscleGroups: [],
-        pr: pr.withStraps ? null : pr,
-        prWithStraps: pr.withStraps ? pr : null,
-        supportsStraps: Boolean(pr.withStraps),
-      })
+    const listKey = listIdentity(baseName, pr.gripName)
+    if (!listKey) continue
+    const existing = byKey.get(listKey)
+    if (existing) {
+      if (pr.withStraps) {
+        existing.supportsStraps = true
+        existing.prWithStraps = keepBetter(existing.prWithStraps, pr)
+      } else {
+        existing.pr = keepBetter(existing.pr, pr)
+      }
+      continue
     }
+    byKey.set(listKey, {
+      exerciseName: pr.exerciseName,
+      baseName,
+      machineId: pr.machineId,
+      gripName: pr.gripName,
+      dayLabels: [],
+      muscleGroups: [],
+      pr: pr.withStraps ? null : pr,
+      prWithStraps: pr.withStraps ? pr : null,
+      supportsStraps: Boolean(pr.withStraps),
+    })
   }
 
   return [...byKey.values()].sort((a, b) =>
