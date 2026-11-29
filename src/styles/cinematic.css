@@ -3530,9 +3530,14 @@ html[data-ui-layout='cinematic'] .b-run {
   flex-direction: column;
   gap: 0;
   height: 100%;
+  padding-top: 0.35rem;
   background:
     radial-gradient(120% 55% at 100% 0%, rgba(0, 90, 210, 0.22), transparent 55%),
     linear-gradient(180deg, #080d15 0%, #05070b 100%);
+}
+
+html[data-ui-layout='cinematic'] .b-run > .b-plates-hero {
+  flex-shrink: 0;
 }
 
 html[data-ui-layout='cinematic'] .b-run-body {

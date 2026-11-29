@@ -30,13 +30,14 @@ export function AppLayout() {
     cinematic && !isDesktop && location.pathname === '/discos'
   const immersiveRun =
     cinematic && !isDesktop && location.pathname === '/caminadora'
-  // Mismo safe-area que Discos (ya probado en iPhone).
-  const immersiveTool = immersivePlates || immersiveRun
-  const contentTop = immersiveTool
+  const contentTop = immersivePlates
     ? Math.max(top, standalone ? 12 : 0)
-    : isDesktop
-      ? Math.max(top + 18, 28)
-      : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
+    : immersiveRun
+      ? // Caminadora necesita más aire bajo el notch que Discos.
+        Math.max(top + 36, standalone ? 72 : 64)
+      : isDesktop
+        ? Math.max(top + 18, 28)
+        : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
 
   return (
     <div
