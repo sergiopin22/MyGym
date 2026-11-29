@@ -3,8 +3,11 @@ import { Button } from '../../components/Button'
 import {
   deleteExerciseEverywhere,
   getRoutineExercisePRs,
+  listCoachMachines,
+  type CoachMachineSummary,
   type ExercisePR,
 } from '../../db/repository'
+import { machineIdentityKey } from '../../utils/machineName'
 import { useTheme } from '../../context/ThemeProvider'
 import { useWeightUnit } from '../../context/WeightUnitProvider'
 import { useCinematicArt } from '../../hooks/useCinematicArt'
@@ -358,6 +361,7 @@ export function PrPanel({
   const cinematic = uiLayout === 'cinematic'
   const { art } = useCinematicArt('pr')
   const [rows, setRows] = useState<RoutinePrRow[]>([])
+  const [coachMachines, setCoachMachines] = useState<CoachMachineSummary[]>([])
   const [query, setQuery] = useState('')
   const [muscleFilter, setMuscleFilter] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -377,10 +381,11 @@ export function PrPanel({
     }
     let alive = true
     setLoading(true)
-    getRoutineExercisePRs()
-      .then((list) => {
+    Promise.all([getRoutineExercisePRs(), listCoachMachines()])
+      .then(([list, machines]) => {
         if (!alive) return
         setRows(list)
+        setCoachMachines(machines)
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -410,9 +415,14 @@ export function PrPanel({
     const q = query.trim().toLowerCase()
     return rows.filter((row) => {
       if (q && !row.exerciseName.toLowerCase().includes(q)) return false
-      return muscleMatchesFilter(row.muscleGroups, muscleFilter)
+      if (!cinematic) return muscleMatchesFilter(row.muscleGroups, muscleFilter)
+      const machine = coachMachines.find(
+        (item) =>
+          machineIdentityKey(item.name) === machineIdentityKey(row.baseName),
+      )
+      return muscleMatchesFilter(machine?.muscleGroups, muscleFilter)
     })
-  }, [rows, query, muscleFilter])
+  }, [rows, query, muscleFilter, cinematic, coachMachines])
 
   const billCeiling = useMemo(() => {
     let peak = 0
