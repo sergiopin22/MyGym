@@ -298,10 +298,69 @@ html[data-ui-layout='cinematic'] .focus-main {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.4rem;
   width: min(calc(100% - 1.5rem), 26rem);
   transform: translateX(-50%);
   pointer-events: none;
+}
+
+.b-tools-fab-anchor {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(0.65rem, env(safe-area-inset-bottom)) + 4.35rem);
+  z-index: 65;
+  display: flex;
+  justify-content: flex-end;
+  width: min(calc(100% - 1.5rem), 26rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.b-tools-fab-anchor--open {
+  z-index: 75;
+}
+
+.b-tools-fab-anchor--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(0.55rem);
+}
+
+.b-tools-fab {
+  pointer-events: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 3.15rem;
+  height: 3.15rem;
+  margin-right: 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, transparent);
+  border-radius: 999px;
+  padding: 0;
+  background: linear-gradient(145deg, #32a8ff 0%, #007aff 48%, #0055ff 100%);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 22px rgba(0, 70, 200, 0.45),
+    0 0 24px rgba(0, 122, 255, 0.45);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.b-tools-fab:active {
+  transform: scale(0.96);
+}
+
+.b-tools-fab--open {
+  background: linear-gradient(145deg, #1a2433 0%, #0d121b 100%);
+  border-color: var(--b-border);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    0 0 16px rgba(0, 122, 255, 0.25);
 }
 
 .b-bottom-nav__bar {
@@ -372,21 +431,6 @@ html[data-ui-layout='cinematic'] .focus-main {
   height: 0.45rem;
   border-radius: 999px;
   background: var(--b-danger);
-}
-
-.b-bottom-nav__tools {
-  pointer-events: auto;
-  align-self: center;
-  min-height: 1.7rem;
-  border: 0;
-  border-radius: 999px;
-  padding: 0.2rem 0.75rem;
-  background: transparent;
-  color: var(--b-text-disabled);
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .b-more-sheet {

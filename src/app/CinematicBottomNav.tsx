@@ -133,6 +133,37 @@ function IconCoach() {
   )
 }
 
+/** Llave inglesa (Lucide / ISC). */
+function IconWrench() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />
+    </svg>
+  )
+}
+
+function IconCloseFab() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <path
+        d="M7 7l10 10M17 7 7 17"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 const TABS: Array<{
   id: string
   to?: string
@@ -218,6 +249,31 @@ export function CinematicBottomNav({
 
   return (
     <>
+      <div
+        className={[
+          'b-tools-fab-anchor',
+          moreOpen ? 'b-tools-fab-anchor--open' : '',
+          prsOpen ? 'b-tools-fab-anchor--hidden' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <button
+          type="button"
+          className={['b-tools-fab', moreOpen ? 'b-tools-fab--open' : '']
+            .filter(Boolean)
+            .join(' ')}
+          aria-label={moreOpen ? 'Cerrar herramientas' : 'Herramientas'}
+          aria-expanded={moreOpen}
+          onClick={() => {
+            setPrsOpen(false)
+            setMoreOpen((open) => !open)
+          }}
+        >
+          {moreOpen ? <IconCloseFab /> : <IconWrench />}
+        </button>
+      </div>
+
       <nav className="b-bottom-nav" aria-label="Navegación MyGym">
         <div className="b-bottom-nav__bar">
           {TABS.map((tab) => {
@@ -268,18 +324,6 @@ export function CinematicBottomNav({
             )
           })}
         </div>
-        <button
-          type="button"
-          className="b-bottom-nav__tools"
-          aria-label="Más herramientas"
-          aria-expanded={moreOpen}
-          onClick={() => {
-            setPrsOpen(false)
-            setMoreOpen(true)
-          }}
-        >
-          Herramientas
-        </button>
       </nav>
 
       {moreOpen ? (
