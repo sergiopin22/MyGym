@@ -28,13 +28,14 @@ export function HistoryPage() {
       {cinematic ? (
         <section className="b-hist-hero">
           <img
+            key={art.src}
             src={art.src}
             alt=""
-            className="b-hist-hero__art"
+            className="b-hist-hero__art b-art-enter"
             style={{ objectPosition: art.objectPosition }}
           />
           <div className="b-hist-hero__mask" aria-hidden />
-          <div className="b-hist-hero__copy">
+          <div className="b-hist-hero__copy b-copy-enter">
             <p className="b-hist-hero__kicker">// Archivo</p>
             <h1 className="b-hist-hero__title">Historial</h1>
             <p className="b-hist-hero__sub">
@@ -180,13 +181,14 @@ export function HistoryDetailPage() {
       <div className="b-hist-detail space-y-4">
         <section className="b-hist-detail-hero">
           <img
+            key={art.src}
             src={art.src}
             alt=""
-            className="b-hist-detail-hero__art"
+            className="b-hist-detail-hero__art b-art-enter"
             style={{ objectPosition: art.objectPosition }}
           />
           <div className="b-hist-detail-hero__mask" aria-hidden />
-          <div className="b-hist-detail-hero__copy">
+          <div className="b-hist-detail-hero__copy b-copy-enter">
             <Link to="/historial" className="b-hist-detail-hero__back">
               ← Historial
             </Link>

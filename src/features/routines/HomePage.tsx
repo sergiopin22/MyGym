@@ -835,13 +835,14 @@ export function HomePage() {
               <section className="b-home-cinematic-only">
                 <div className="b-hero-card">
                   <img
-                    className="b-hero-card__art"
+                    key={art.src}
+                    className="b-hero-card__art b-art-enter"
                     src={art.src}
                     alt=""
                     style={{ objectPosition: art.objectPosition }}
                   />
                   <div className="b-hero-card__mask" aria-hidden />
-                  <div className="b-hero-card__copy">
+                  <div className="b-hero-card__copy b-copy-enter">
                     <p className="b-hero-card__kicker">
                       {isRecoveryMode
                         ? '// Recuperar'

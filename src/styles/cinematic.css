@@ -748,6 +748,7 @@ html[data-ui-layout='cinematic'] .b-hero-card__art {
   object-fit: cover;
   object-position: 50% 12%;
   opacity: 0.95;
+  --b-art-opacity: 0.95;
 }
 
 html[data-ui-layout='cinematic'] .b-hero-card__mask {
@@ -1950,6 +1951,7 @@ html[data-ui-layout='cinematic'] .b-routines-hero img {
   object-fit: cover;
   object-position: 50% 12%;
   opacity: 0.9;
+  --b-art-opacity: 0.9;
 }
 
 html[data-ui-layout='cinematic'] .b-routines-hero__mask {
@@ -4076,9 +4078,56 @@ html[data-ui-layout='cinematic'] .workout-pending-fab {
   box-shadow: 0 0 0 1px var(--b-border), 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
+/* Entrada del arte: se descubre desde la derecha. El texto llega un instante después. */
+@keyframes b-art-enter {
+  from {
+    opacity: var(--b-art-opacity, 1);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+    mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: right center;
+    mask-position: right center;
+    -webkit-mask-size: 0% 100%;
+    mask-size: 0% 100%;
+  }
+  to {
+    opacity: var(--b-art-opacity, 1);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+    mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: right center;
+    mask-position: right center;
+    -webkit-mask-size: 140% 100%;
+    mask-size: 140% 100%;
+  }
+}
+
+@keyframes b-copy-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.55rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-ui-layout='cinematic'] .b-art-enter {
+  animation: b-art-enter 0.9s cubic-bezier(0.33, 0, 0.2, 1) 1s both;
+}
+
+html[data-ui-layout='cinematic'] .b-copy-enter {
+  animation: b-copy-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html[data-ui-layout='cinematic'] .b-layout-picker__option,
   html[data-ui-layout='cinematic'] .b-char-gallery__char,
+  html[data-ui-layout='cinematic'] .b-art-enter,
+  html[data-ui-layout='cinematic'] .b-copy-enter,
   .b-more-sheet__panel {
     transition: none;
     animation: none;

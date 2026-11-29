@@ -497,13 +497,14 @@ export function PrPanel({
           </div>
           <div className="b-pr-hero">
             <img
+              key={art.src}
               src={art.src}
               alt=""
-              className="b-pr-hero__art"
+              className="b-pr-hero__art b-art-enter"
               style={{ objectPosition: art.objectPosition }}
             />
             <div className="b-pr-hero__mask" aria-hidden />
-            <div className="b-pr-hero__copy">
+            <div className="b-pr-hero__copy b-copy-enter">
               <p className="b-pr-hero__kicker">PR · Ejercicios</p>
               <h2 className="b-pr-hero__title">PR en todos los ejercicios</h2>
               <p className="b-pr-hero__sub">

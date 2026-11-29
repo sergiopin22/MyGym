@@ -257,13 +257,14 @@ export function CinematicMeta({
     <section className="b-meta">
       <div className="b-meta-hero">
         <img
+          key={artSrc}
           src={artSrc}
           alt=""
-          className="b-meta-hero__art"
+          className="b-meta-hero__art b-art-enter"
           style={{ objectPosition: artPosition }}
         />
         <div className="b-meta-hero__mask" aria-hidden />
-        <div className="b-meta-hero__copy">
+        <div className="b-meta-hero__copy b-copy-enter">
           <p className="b-meta-hero__kicker">// Mi meta</p>
           <h2 className="b-meta-hero__title">
             Construye la versión más

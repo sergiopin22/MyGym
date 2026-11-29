@@ -84,12 +84,14 @@ export function RoutinesPage() {
       {cinematic ? (
         <section className="b-routines-hero">
           <img
+            key={art.src}
+            className="b-art-enter"
             src={art.src}
             alt=""
             style={{ objectPosition: art.objectPosition }}
           />
           <div className="b-routines-hero__mask" aria-hidden />
-          <div className="b-routines-hero__copy">
+          <div className="b-routines-hero__copy b-copy-enter">
             <p className="focus-home-kicker">// Plan</p>
             <h1>Rutinas</h1>
             <p className="mt-1 text-sm text-muted">

@@ -211,13 +211,14 @@ export function CinematicSemana({
     <section className="b-semana">
       <div className="b-semana-hero">
         <img
+          key={artSrc}
           src={artSrc}
           alt=""
-          className="b-semana-hero__art"
+          className="b-semana-hero__art b-art-enter"
           style={{ objectPosition: artPosition }}
         />
         <div className="b-semana-hero__mask" aria-hidden />
-        <div className="b-semana-hero__copy">
+        <div className="b-semana-hero__copy b-copy-enter">
           <p className="b-semana-hero__kicker">Mapa semanal</p>
           <h2 className="b-semana-hero__title">
             Tu semana en
