@@ -4116,11 +4116,11 @@ html[data-ui-layout='cinematic'] .workout-pending-fab {
 }
 
 html[data-ui-layout='cinematic'] .b-art-enter {
-  animation: b-art-enter 0.9s cubic-bezier(0.33, 0, 0.2, 1) 1s both;
+  animation: b-art-enter 0.9s cubic-bezier(0.33, 0, 0.2, 1) both;
 }
 
 html[data-ui-layout='cinematic'] .b-copy-enter {
-  animation: b-copy-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1.12s both;
+  animation: b-copy-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
 }
 
 @media (prefers-reduced-motion: reduce) {
