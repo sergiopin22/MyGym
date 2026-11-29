@@ -4044,9 +4044,7 @@ export interface TreadmillSessionInput {
   date?: string
 }
 
-export async function saveTreadmillSession(
-  input: TreadmillSessionInput,
-): Promise<TreadmillSession> {
+function assertTreadmillInput(input: TreadmillSessionInput): void {
   if (input.speedMph <= 0) throw new Error('Coloca la velocidad en mph.')
   if (input.inclinePercent < 0) throw new Error('La inclinación no puede ser negativa.')
   const totalSeconds = input.durationMinutes * 60 + input.durationSeconds
@@ -4055,11 +4053,10 @@ export async function saveTreadmillSession(
     throw new Error('Los segundos deben estar entre 0 y 59.')
   }
   if (input.calories < 0) throw new Error('Las calorías no pueden ser negativas.')
+}
 
-  const session: TreadmillSession = {
-    id: createId('treadmill'),
-    date: input.date ?? todayISODate(),
-    createdAt: Date.now(),
+function normalizeTreadmillFields(input: TreadmillSessionInput) {
+  return {
     speedMph: Math.round(input.speedMph * 10) / 10,
     inclinePercent: Math.round(input.inclinePercent * 10) / 10,
     durationMinutes: Math.floor(input.durationMinutes),
@@ -4067,9 +4064,46 @@ export async function saveTreadmillSession(
     calories: Math.round(input.calories),
     note: input.note?.trim() || undefined,
   }
+}
+
+export async function saveTreadmillSession(
+  input: TreadmillSessionInput,
+): Promise<TreadmillSession> {
+  assertTreadmillInput(input)
+
+  const session: TreadmillSession = {
+    id: createId('treadmill'),
+    date: input.date ?? todayISODate(),
+    createdAt: Date.now(),
+    ...normalizeTreadmillFields(input),
+  }
 
   await db.treadmillSessions.add(session)
   return session
+}
+
+export async function updateTreadmillSession(
+  id: string,
+  input: TreadmillSessionInput,
+): Promise<TreadmillSession> {
+  assertTreadmillInput(input)
+  const existing = await db.treadmillSessions.get(id)
+  if (!existing) throw new Error('No se encontró ese registro.')
+
+  const session: TreadmillSession = {
+    ...existing,
+    ...normalizeTreadmillFields(input),
+    date: input.date ?? existing.date,
+  }
+
+  await db.treadmillSessions.put(session)
+  return session
+}
+
+export async function deleteTreadmillSession(id: string): Promise<void> {
+  const existing = await db.treadmillSessions.get(id)
+  if (!existing) throw new Error('No se encontró ese registro.')
+  await db.treadmillSessions.delete(id)
 }
 
 export async function listTreadmillSessions(

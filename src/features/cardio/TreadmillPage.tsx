@@ -1,18 +1,127 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { NumberStepper } from '../../components/NumberStepper'
+import { useTheme } from '../../context/ThemeProvider'
 import {
+  deleteTreadmillSession,
   getLatestTreadmillSession,
   listTreadmillSessions,
   saveTreadmillSession,
+  updateTreadmillSession,
 } from '../../db/repository'
 import type { TreadmillSession } from '../../types'
-import { formatTreadmillSummary } from '../../utils/treadmill'
 import { PageHeader } from '../../ui/PageHeader'
+import {
+  distanceKmFromMph,
+  estimateTreadmillCalories,
+  formatClock,
+  formatTreadmillSummary,
+  formatTreadmillWhen,
+} from '../../utils/treadmill'
 
-export function TreadmillPage() {
+const DURATION_PRESETS = [10, 20, 30, 45, 60] as const
+
+function IconCheck() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <path
+        d="M5.5 12.5 10 17l8.5-9"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconTimer() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+      <circle cx="12" cy="13" r="7" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 10v3.5l2 1.5M9 4h6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function IconRoad() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+      <path
+        d="M8 21 10.5 3h3L16 21M12 8v2.5M12 14v2.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconFlame() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+      <path
+        d="M12 21c3.5 0 6-2.4 6-6 0-3.2-2-5.2-3.4-6.8-.4 1.6-1.2 2.6-2.6 3.2.2-2.4-.2-4.4-2-6.4C8.2 7.2 6 9.6 6 13c0 3.6 2.5 8 6 8Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconRun() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <circle cx="14.5" cy="5.5" r="1.7" fill="currentColor" />
+      <path
+        d="M7 20l2.2-4.2L13 14l2 3 3 1M9.2 15.8 7 12l3-2 3.5 1.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconIncline() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <path
+        d="M4 18h16M6 18 12 8l4 5 2-3"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function IconClock() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 8v4.5l3 1.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function FocusTreadmillForm() {
   const navigate = useNavigate()
   const [speedMph, setSpeedMph] = useState<number | null>(null)
   const [inclinePercent, setInclinePercent] = useState<number | null>(0)
@@ -20,6 +129,7 @@ export function TreadmillPage() {
   const [durationSeconds, setDurationSeconds] = useState<number | null>(0)
   const [calories, setCalories] = useState<number | null>(null)
   const [note, setNote] = useState('')
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [history, setHistory] = useState<TreadmillSession[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -40,13 +150,28 @@ export function TreadmillPage() {
     }
   }, [])
 
-  function applyLast(session: TreadmillSession) {
+  function applySession(session: TreadmillSession, asEdit: boolean) {
     setSpeedMph(session.speedMph)
     setInclinePercent(session.inclinePercent)
     setDurationMinutes(session.durationMinutes)
     setDurationSeconds(session.durationSeconds)
     setCalories(session.calories)
+    setNote(session.note ?? '')
+    setEditingId(asEdit ? session.id : null)
     setError(null)
+    setSavedFlash(null)
+  }
+
+  function clearForm() {
+    setSpeedMph(null)
+    setInclinePercent(0)
+    setDurationMinutes(null)
+    setDurationSeconds(0)
+    setCalories(null)
+    setNote('')
+    setEditingId(null)
+    setError(null)
+    setSavedFlash(null)
   }
 
   async function handleUseLast() {
@@ -57,14 +182,34 @@ export function TreadmillPage() {
         setError('Aún no tienes registros de caminadora.')
         return
       }
-      applyLast(last)
+      applySession(last, false)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo cargar')
     }
   }
 
-  async function handleSave() {
+  function buildPayload() {
     if (speedMph == null || durationMinutes == null || calories == null) {
+      return null
+    }
+    return {
+      speedMph,
+      inclinePercent: inclinePercent ?? 0,
+      durationMinutes,
+      durationSeconds: durationSeconds ?? 0,
+      calories,
+      note,
+    }
+  }
+
+  async function refreshHistory() {
+    setHistory(await listTreadmillSessions(20))
+  }
+
+  /** Siempre crea un registro nuevo. */
+  async function handleCreate() {
+    const payload = buildPayload()
+    if (!payload) {
       setError('Completa velocidad, tiempo y calorías.')
       return
     }
@@ -72,21 +217,51 @@ export function TreadmillPage() {
     setError(null)
     setSavedFlash(null)
     try {
-      const saved = await saveTreadmillSession({
-        speedMph,
-        inclinePercent: inclinePercent ?? 0,
-        durationMinutes,
-        durationSeconds: durationSeconds ?? 0,
-        calories,
-        note,
-      })
-      setHistory((prev) => [saved, ...prev.filter((h) => h.id !== saved.id)])
+      await saveTreadmillSession(payload)
+      await refreshHistory()
+      clearForm()
       setSavedFlash('Registro guardado')
-      window.setTimeout(() => {
-        navigate('/', { replace: true })
-      }, 700)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleUpdate() {
+    if (!editingId) return
+    const payload = buildPayload()
+    if (!payload) {
+      setError('Completa velocidad, tiempo y calorías.')
+      return
+    }
+    setSaving(true)
+    setError(null)
+    setSavedFlash(null)
+    try {
+      await updateTreadmillSession(editingId, payload)
+      await refreshHistory()
+      clearForm()
+      setSavedFlash('Cambios guardados')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!editingId) return
+    if (!window.confirm('¿Eliminar este registro de caminadora?')) return
+    setSaving(true)
+    setError(null)
+    try {
+      await deleteTreadmillSession(editingId)
+      await refreshHistory()
+      clearForm()
+      setSavedFlash('Registro eliminado')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar')
     } finally {
       setSaving(false)
     }
@@ -119,6 +294,11 @@ export function TreadmillPage() {
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4"
         style={{ paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))' }}
       >
+        {editingId ? (
+          <p className="mb-3 text-sm font-semibold text-brand">
+            Editando registro · toca otro o limpia para uno nuevo
+          </p>
+        ) : null}
         <Card className="space-y-4">
           <NumberStepper
             label="Velocidad"
@@ -187,12 +367,36 @@ export function TreadmillPage() {
         ) : null}
 
         <div className="mt-6 space-y-2">
-          <Button fullWidth disabled={saving} onClick={() => void handleSave()}>
-            {saving ? 'Guardando…' : 'Guardar caminadora'}
+          <Button fullWidth disabled={saving} onClick={() => void handleCreate()}>
+            {saving ? 'Guardando…' : 'Registrar caminadora'}
           </Button>
-          <Button fullWidth variant="ghost" onClick={() => navigate('/')}>
-            Cancelar
-          </Button>
+          {editingId ? (
+            <>
+              <Button
+                fullWidth
+                variant="secondary"
+                disabled={saving}
+                onClick={() => void handleUpdate()}
+              >
+                Guardar cambios
+              </Button>
+              <Button
+                fullWidth
+                variant="secondary"
+                disabled={saving}
+                onClick={() => void handleDelete()}
+              >
+                Eliminar registro
+              </Button>
+              <Button fullWidth variant="ghost" disabled={saving} onClick={clearForm}>
+                Cancelar edición
+              </Button>
+            </>
+          ) : (
+            <Button fullWidth variant="ghost" onClick={() => navigate('/')}>
+              Cancelar
+            </Button>
+          )}
         </div>
 
         <section className="mt-8 space-y-3">
@@ -204,23 +408,27 @@ export function TreadmillPage() {
           ) : (
             <ul className="space-y-2">
               {history.map((row) => (
-                <li
-                  key={row.id}
-                  className="focus-list-row rounded-2xl bg-surface-elevated px-3 py-3 ring-1 ring-line"
-                >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    {new Date(row.date + 'T12:00:00').toLocaleDateString('es-ES', {
-                      weekday: 'short',
-                      day: 'numeric',
-                      month: 'short',
-                    })}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-fg">
-                    {formatTreadmillSummary(row)}
-                  </p>
-                  {row.note ? (
-                    <p className="mt-1 text-xs text-muted">{row.note}</p>
-                  ) : null}
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    className={[
+                      'focus-list-row w-full rounded-2xl bg-surface-elevated px-3 py-3 text-left ring-1 ring-line',
+                      editingId === row.id ? 'ring-2 ring-brand' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    onClick={() => applySession(row, true)}
+                  >
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                      {formatTreadmillWhen(row)}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-fg">
+                      {formatTreadmillSummary(row)}
+                    </p>
+                    {row.note ? (
+                      <p className="mt-1 text-xs text-muted">{row.note}</p>
+                    ) : null}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -229,4 +437,356 @@ export function TreadmillPage() {
       </div>
     </div>
   )
+}
+
+function CinematicTreadmill() {
+  const [speedMph, setSpeedMph] = useState(4)
+  const [inclinePercent, setInclinePercent] = useState(0)
+  const [durationMinutes, setDurationMinutes] = useState(20)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [flash, setFlash] = useState<string | null>(null)
+  const [history, setHistory] = useState<TreadmillSession[]>([])
+
+  useEffect(() => {
+    let alive = true
+    listTreadmillSessions(12).then((rows) => {
+      if (alive) setHistory(rows)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const totalSeconds = durationMinutes * 60
+  const distanceKm = useMemo(
+    () => distanceKmFromMph(speedMph, totalSeconds),
+    [speedMph, totalSeconds],
+  )
+  const calories = useMemo(
+    () => estimateTreadmillCalories(speedMph, inclinePercent, totalSeconds),
+    [speedMph, inclinePercent, totalSeconds],
+  )
+
+  function nudgeSpeed(delta: number) {
+    setSpeedMph((v) => Math.max(0.5, Math.round((v + delta) * 10) / 10))
+  }
+
+  function nudgeIncline(delta: number) {
+    setInclinePercent((v) =>
+      Math.max(0, Math.min(30, Math.round((v + delta) * 2) / 2)),
+    )
+  }
+
+  function resetForm() {
+    setSpeedMph(4)
+    setInclinePercent(0)
+    setDurationMinutes(20)
+    setEditingId(null)
+    setError(null)
+  }
+
+  function selectSession(row: TreadmillSession) {
+    setSpeedMph(row.speedMph)
+    setInclinePercent(row.inclinePercent)
+    setDurationMinutes(Math.max(1, row.durationMinutes || 20))
+    setEditingId(row.id)
+    setError(null)
+    setFlash(null)
+  }
+
+  async function refreshHistory() {
+    setHistory(await listTreadmillSessions(12))
+  }
+
+  /** Siempre crea un registro nuevo (no actualiza el seleccionado). */
+  async function handleCreate() {
+    setSaving(true)
+    setError(null)
+    setFlash(null)
+    try {
+      await saveTreadmillSession({
+        speedMph,
+        inclinePercent,
+        durationMinutes,
+        durationSeconds: 0,
+        calories,
+      })
+      await refreshHistory()
+      resetForm()
+      setFlash('Registro guardado')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleUpdate() {
+    if (!editingId) return
+    setSaving(true)
+    setError(null)
+    setFlash(null)
+    try {
+      await updateTreadmillSession(editingId, {
+        speedMph,
+        inclinePercent,
+        durationMinutes,
+        durationSeconds: 0,
+        calories,
+      })
+      await refreshHistory()
+      resetForm()
+      setFlash('Cambios guardados')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!editingId) return
+    if (!window.confirm('¿Eliminar este registro de caminadora?')) return
+    setSaving(true)
+    setError(null)
+    setFlash(null)
+    try {
+      await deleteTreadmillSession(editingId)
+      await refreshHistory()
+      resetForm()
+      setFlash('Registro eliminado')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo eliminar')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="b-run">
+      <header className="b-run-hero">
+        <Link to="/" className="b-run-hero__back">
+          ← Cardio
+        </Link>
+        <div className="b-run-hero__copy">
+          <p className="b-run-hero__kicker">Focus · Cardio</p>
+          <h1 className="b-run-hero__title">Caminadora</h1>
+          <p className="b-run-hero__sub">
+            Cardio aparte — no cuenta para la meta de constancia.
+          </p>
+        </div>
+        <img
+          src="/design-b/tools/treadmill.png"
+          alt=""
+          className="b-run-hero__art"
+        />
+      </header>
+
+      <section className="b-run-stats" aria-live="polite">
+        <div className="b-run-stat">
+          <span className="b-run-stat__icon">
+            <IconTimer />
+          </span>
+          <p className="b-run-stat__label">Duración</p>
+          <p className="b-run-stat__value">{formatClock(totalSeconds)}</p>
+        </div>
+        <div className="b-run-stat">
+          <span className="b-run-stat__icon">
+            <IconRoad />
+          </span>
+          <p className="b-run-stat__label">Distancia</p>
+          <p className="b-run-stat__value">
+            {distanceKm.toFixed(2)}
+            <span>km</span>
+          </p>
+        </div>
+        <div className="b-run-stat">
+          <span className="b-run-stat__icon">
+            <IconFlame />
+          </span>
+          <p className="b-run-stat__label">Calorías</p>
+          <p className="b-run-stat__value">
+            {calories}
+            <span>kcal</span>
+          </p>
+        </div>
+      </section>
+
+      <section className="b-run-controls">
+        <div className="b-run-control">
+          <span className="b-run-control__icon">
+            <IconRun />
+          </span>
+          <div className="b-run-control__copy">
+            <p className="b-run-control__label">Velocidad</p>
+            <div className="b-run-stepper">
+              <button
+                type="button"
+                className="b-run-stepper__btn"
+                aria-label="Bajar velocidad"
+                onClick={() => nudgeSpeed(-0.1)}
+              >
+                −
+              </button>
+              <p className="b-run-stepper__value">
+                {speedMph.toFixed(1)}
+                <span>mph</span>
+              </p>
+              <button
+                type="button"
+                className="b-run-stepper__btn"
+                aria-label="Subir velocidad"
+                onClick={() => nudgeSpeed(0.1)}
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="b-run-control">
+          <span className="b-run-control__icon">
+            <IconIncline />
+          </span>
+          <div className="b-run-control__copy">
+            <p className="b-run-control__label">Inclinación</p>
+            <div className="b-run-stepper">
+              <button
+                type="button"
+                className="b-run-stepper__btn"
+                aria-label="Bajar inclinación"
+                onClick={() => nudgeIncline(-0.5)}
+              >
+                −
+              </button>
+              <p className="b-run-stepper__value">
+                {inclinePercent}
+                <span>%</span>
+              </p>
+              <button
+                type="button"
+                className="b-run-stepper__btn"
+                aria-label="Subir inclinación"
+                onClick={() => nudgeIncline(0.5)}
+              >
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="b-run-control">
+          <span className="b-run-control__icon">
+            <IconClock />
+          </span>
+          <div className="b-run-control__copy">
+            <p className="b-run-control__label">Duración</p>
+            <div className="b-run-presets" role="group" aria-label="Minutos">
+              {DURATION_PRESETS.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  className={[
+                    'b-run-preset',
+                    durationMinutes === m ? 'b-run-preset--on' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => setDurationMinutes(m)}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {editingId ? (
+        <p className="b-run-editing">
+          Registro seleccionado — usa Guardar cambios o Eliminar. Registrar siempre
+          crea uno nuevo.
+        </p>
+      ) : null}
+      {flash ? <p className="b-run-flash">{flash}</p> : null}
+      {error ? <p className="b-run-error">{error}</p> : null}
+
+      <div className="b-run-footer">
+        <button
+          type="button"
+          className="b-run-cta"
+          disabled={saving}
+          onClick={() => void handleCreate()}
+        >
+          <IconCheck />
+          {saving ? 'Guardando…' : 'Registrar caminadora'}
+        </button>
+        {editingId ? (
+          <div className="b-run-edit-actions">
+            <button
+              type="button"
+              className="b-run-action"
+              disabled={saving}
+              onClick={() => void handleUpdate()}
+            >
+              Guardar cambios
+            </button>
+            <button
+              type="button"
+              className="b-run-action b-run-action--danger"
+              disabled={saving}
+              onClick={() => void handleDelete()}
+            >
+              Eliminar
+            </button>
+          </div>
+        ) : null}
+        {editingId ? (
+          <button
+            type="button"
+            className="b-run-action b-run-action--wide"
+            disabled={saving}
+            onClick={resetForm}
+          >
+            Cancelar edición
+          </button>
+        ) : null}
+      </div>
+
+      {history.length > 0 ? (
+        <section className="b-run-history">
+          <p className="b-run-history__label">
+            Recientes ({history.length})
+          </p>
+          <ul className="b-run-history__list">
+            {history.slice(0, 8).map((row) => (
+              <li key={row.id}>
+                <button
+                  type="button"
+                  className={[
+                    'b-run-history__item',
+                    editingId === row.id ? 'b-run-history__item--on' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => selectSession(row)}
+                >
+                  <span>{formatTreadmillWhen(row)}</span>
+                  <strong>{formatTreadmillSummary(row)}</strong>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  )
+}
+
+export function TreadmillPage() {
+  const { uiLayout } = useTheme()
+  if (uiLayout === 'cinematic') return <CinematicTreadmill />
+  return <FocusTreadmillForm />
 }
