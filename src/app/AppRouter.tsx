@@ -27,7 +27,6 @@ export function AppRouter() {
       <Route path="entrenar/:sessionId" element={<WorkoutPage />} />
       <Route path="coach/:token" element={<CoachPage />} />
       <Route path="coach" element={<CoachPage />} />
-      <Route path="caminadora" element={<TreadmillPage />} />
       <Route
         path="historial/cargar"
         element={<ManualLogPage />}
@@ -50,6 +49,7 @@ export function AppRouter() {
           element={<WeeklySummaryPage />}
         />
         <Route path="historial/:sessionId" element={<HistoryDetailPage />} />
+        <Route path="caminadora" element={<TreadmillPage />} />
         <Route path="discos" element={<PlateCalculatorPage />} />
         <Route path="temporizador" element={<StandaloneTimerPage />} />
         <Route
