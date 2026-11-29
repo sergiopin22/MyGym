@@ -3520,15 +3520,9 @@ html[data-ui-layout='cinematic'] .focus-main--run {
   padding-left: 0 !important;
   padding-right: 0 !important;
   padding-bottom: 0 !important;
-  /* Safe-area fijo en CSS: no depende del JS ni se “come” con el scroll del iPhone. */
-  padding-top: max(
-    47px,
-    env(safe-area-inset-top, 0px),
-    var(--sat, 0px)
-  ) !important;
+  /* El padding-top lo pone AppLayout (mismo que Hoy). */
   overflow: hidden !important;
   overscroll-behavior: none;
-  -webkit-overflow-scrolling: auto;
 }
 
 html[data-ui-layout='cinematic'] .b-run {
@@ -3538,7 +3532,6 @@ html[data-ui-layout='cinematic'] .b-run {
   display: flex;
   flex-direction: column;
   gap: 0;
-  /* Sin height:100% — en iOS con padding del padre provoca overflow y “sube” la vista. */
   height: auto;
   max-height: 100%;
   background:

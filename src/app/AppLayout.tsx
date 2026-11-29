@@ -28,16 +28,14 @@ export function AppLayout() {
   const cinematic = uiLayout === 'cinematic'
   const immersivePlates =
     cinematic && !isDesktop && location.pathname === '/discos'
-  const immersiveRun =
+  const fillRun =
     cinematic && !isDesktop && location.pathname === '/caminadora'
-  // Caminadora: el safe-area lo pone CSS (evita el “salto” del viewport en iPhone).
-  const contentTop = immersiveRun
-    ? 0
-    : immersivePlates
-      ? Math.max(top, standalone ? 12 : 0)
-      : isDesktop
-        ? Math.max(top + 18, 28)
-        : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
+  // Caminadora usa el mismo top que Hoy/Ajustes (no immersive).
+  const contentTop = immersivePlates
+    ? Math.max(top, standalone ? 12 : 0)
+    : isDesktop
+      ? Math.max(top + 18, 28)
+      : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)
 
   return (
     <div
@@ -56,7 +54,7 @@ export function AppLayout() {
             'focus-main min-h-0 flex-1 overflow-y-auto overscroll-contain lg:mx-auto lg:w-full lg:max-w-6xl lg:px-6 lg:pb-10 xl:px-10',
             cinematic ? 'pb-32' : 'pb-28',
             immersivePlates ? 'focus-main--plates' : '',
-            immersiveRun ? 'focus-main--run' : '',
+            fillRun ? 'focus-main--run' : '',
           ]
             .filter(Boolean)
             .join(' ')}
