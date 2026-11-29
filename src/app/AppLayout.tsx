@@ -28,7 +28,10 @@ export function AppLayout() {
   const cinematic = uiLayout === 'cinematic'
   const immersivePlates =
     cinematic && !isDesktop && location.pathname === '/discos'
-  const contentTop = immersivePlates
+  const immersiveRun =
+    cinematic && !isDesktop && location.pathname === '/caminadora'
+  const immersiveTool = immersivePlates || immersiveRun
+  const contentTop = immersiveTool
     ? Math.max(top, standalone ? 12 : 0)
     : isDesktop
       ? Math.max(top + 18, 28)
@@ -51,6 +54,7 @@ export function AppLayout() {
             'focus-main min-h-0 flex-1 overflow-y-auto overscroll-contain lg:mx-auto lg:w-full lg:max-w-6xl lg:px-6 lg:pb-10 xl:px-10',
             cinematic ? 'pb-32' : 'pb-28',
             immersivePlates ? 'focus-main--plates' : '',
+            immersiveRun ? 'focus-main--run' : '',
           ]
             .filter(Boolean)
             .join(' ')}
