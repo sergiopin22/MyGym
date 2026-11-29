@@ -28,9 +28,6 @@ export function AppLayout() {
   const cinematic = uiLayout === 'cinematic'
   const immersivePlates =
     cinematic && !isDesktop && location.pathname === '/discos'
-  const fillRun =
-    cinematic && !isDesktop && location.pathname === '/caminadora'
-  // Caminadora usa el mismo top que Hoy/Ajustes (no immersive).
   const contentTop = immersivePlates
     ? Math.max(top, standalone ? 12 : 0)
     : isDesktop
@@ -54,7 +51,6 @@ export function AppLayout() {
             'focus-main min-h-0 flex-1 overflow-y-auto overscroll-contain lg:mx-auto lg:w-full lg:max-w-6xl lg:px-6 lg:pb-10 xl:px-10',
             cinematic ? 'pb-32' : 'pb-28',
             immersivePlates ? 'focus-main--plates' : '',
-            fillRun ? 'focus-main--run' : '',
           ]
             .filter(Boolean)
             .join(' ')}

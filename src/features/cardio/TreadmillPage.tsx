@@ -448,6 +448,7 @@ function CinematicTreadmill() {
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
   const [history, setHistory] = useState<TreadmillSession[]>([])
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -459,12 +460,20 @@ function CinematicTreadmill() {
     }
   }, [])
 
-  // iPhone PWA: al entrar a veces sube el scroll y el header queda bajo el notch.
   useEffect(() => {
     window.scrollTo(0, 0)
     const main = document.querySelector('main.focus-main')
     if (main instanceof HTMLElement) main.scrollTop = 0
   }, [])
+
+  useEffect(() => {
+    if (!historyOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setHistoryOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [historyOpen])
 
   const totalSeconds = durationMinutes * 60
   const distanceKm = useMemo(
@@ -501,6 +510,7 @@ function CinematicTreadmill() {
     setEditingId(row.id)
     setError(null)
     setFlash(null)
+    setHistoryOpen(false)
   }
 
   async function refreshHistory() {
@@ -573,228 +583,251 @@ function CinematicTreadmill() {
 
   return (
     <div className="b-run">
-      <header className="b-plates-hero b-plates-hero--plain">
-        <div className="b-plates-hero__text">
-          <p className="b-plates-hero__kicker">// Cardio</p>
-          <h1 className="b-plates-hero__title">Caminadora</h1>
-        </div>
-        <img
-          src="/design-b/tools/treadmill.png"
-          alt=""
-          className="b-plates-hero__mark"
-        />
-      </header>
+      <div className="b-run-center">
+        <header className="b-plates-hero b-plates-hero--plain">
+          <div className="b-plates-hero__text">
+            <p className="b-plates-hero__kicker">// Cardio</p>
+            <h1 className="b-plates-hero__title">Caminadora</h1>
+          </div>
+          <img
+            src="/design-b/tools/treadmill.png"
+            alt=""
+            className="b-plates-hero__mark"
+          />
+        </header>
 
-      <div className="b-run-body">
-        <section className="b-run-stats" aria-live="polite">
-          <div className="b-run-stat">
-            <span className="b-run-stat__icon">
-              <IconTimer />
-            </span>
-            <p className="b-run-stat__label">Duración</p>
-            <p className="b-run-stat__value">{formatClock(totalSeconds)}</p>
-          </div>
-          <div className="b-run-stat">
-            <span className="b-run-stat__icon">
-              <IconRoad />
-            </span>
-            <p className="b-run-stat__label">Distancia</p>
-            <p className="b-run-stat__value">
-              {distanceKm.toFixed(2)}
-              <span>km</span>
-            </p>
-          </div>
-          <div className="b-run-stat">
-            <span className="b-run-stat__icon">
-              <IconFlame />
-            </span>
-            <p className="b-run-stat__label">Calorías</p>
-            <p className="b-run-stat__value">
-              {calories}
-              <span>kcal</span>
-            </p>
-          </div>
-        </section>
-
-        <section className="b-run-controls">
-          <div className="b-run-control">
-            <span className="b-run-control__icon">
-              <IconRun />
-            </span>
-            <div className="b-run-control__copy">
-              <p className="b-run-control__label">Velocidad</p>
-              <div className="b-run-stepper">
-                <button
-                  type="button"
-                  className="b-run-stepper__btn"
-                  aria-label="Bajar velocidad"
-                  onClick={() => nudgeSpeed(-0.1)}
-                >
-                  −
-                </button>
-                <p className="b-run-stepper__value">
-                  {speedMph.toFixed(1)}
-                  <span>mph</span>
-                </p>
-                <button
-                  type="button"
-                  className="b-run-stepper__btn"
-                  aria-label="Subir velocidad"
-                  onClick={() => nudgeSpeed(0.1)}
-                >
-                  +
-                </button>
-              </div>
+        <div className="b-run-body">
+          <section className="b-run-stats" aria-live="polite">
+            <div className="b-run-stat">
+              <span className="b-run-stat__icon">
+                <IconTimer />
+              </span>
+              <p className="b-run-stat__label">Duración</p>
+              <p className="b-run-stat__value">{formatClock(totalSeconds)}</p>
             </div>
-          </div>
-
-          <div className="b-run-control">
-            <span className="b-run-control__icon">
-              <IconIncline />
-            </span>
-            <div className="b-run-control__copy">
-              <p className="b-run-control__label">Inclinación</p>
-              <div className="b-run-stepper">
-                <button
-                  type="button"
-                  className="b-run-stepper__btn"
-                  aria-label="Bajar inclinación"
-                  onClick={() => nudgeIncline(-0.5)}
-                >
-                  −
-                </button>
-                <p className="b-run-stepper__value">
-                  {inclinePercent}
-                  <span>%</span>
-                </p>
-                <button
-                  type="button"
-                  className="b-run-stepper__btn"
-                  aria-label="Subir inclinación"
-                  onClick={() => nudgeIncline(0.5)}
-                >
-                  +
-                </button>
-              </div>
+            <div className="b-run-stat">
+              <span className="b-run-stat__icon">
+                <IconRoad />
+              </span>
+              <p className="b-run-stat__label">Distancia</p>
+              <p className="b-run-stat__value">
+                {distanceKm.toFixed(2)}
+                <span>km</span>
+              </p>
             </div>
-          </div>
+            <div className="b-run-stat">
+              <span className="b-run-stat__icon">
+                <IconFlame />
+              </span>
+              <p className="b-run-stat__label">Calorías</p>
+              <p className="b-run-stat__value">
+                {calories}
+                <span>kcal</span>
+              </p>
+            </div>
+          </section>
 
-          <div className="b-run-control">
-            <span className="b-run-control__icon">
-              <IconClock />
-            </span>
-            <div className="b-run-control__copy">
-              <p className="b-run-control__label">Duración</p>
-              <div className="b-run-presets" role="group" aria-label="Minutos">
-                {DURATION_PRESETS.map((m) => (
+          <section className="b-run-controls">
+            <div className="b-run-control">
+              <span className="b-run-control__icon">
+                <IconRun />
+              </span>
+              <div className="b-run-control__copy">
+                <p className="b-run-control__label">Velocidad</p>
+                <div className="b-run-stepper">
                   <button
-                    key={m}
                     type="button"
-                    className={[
-                      'b-run-preset',
-                      durationMinutes === m ? 'b-run-preset--on' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => setDurationMinutes(m)}
+                    className="b-run-stepper__btn"
+                    aria-label="Bajar velocidad"
+                    onClick={() => nudgeSpeed(-0.1)}
                   >
-                    {m}
+                    −
                   </button>
-                ))}
+                  <p className="b-run-stepper__value">
+                    {speedMph.toFixed(1)}
+                    <span>mph</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="b-run-stepper__btn"
+                    aria-label="Subir velocidad"
+                    onClick={() => nudgeSpeed(0.1)}
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {editingId ? (
-          <p className="b-run-editing">Editando · Registrar crea uno nuevo</p>
-        ) : null}
-        {flash ? <p className="b-run-flash">{flash}</p> : null}
-        {error ? <p className="b-run-error">{error}</p> : null}
-      </div>
+            <div className="b-run-control">
+              <span className="b-run-control__icon">
+                <IconIncline />
+              </span>
+              <div className="b-run-control__copy">
+                <p className="b-run-control__label">Inclinación</p>
+                <div className="b-run-stepper">
+                  <button
+                    type="button"
+                    className="b-run-stepper__btn"
+                    aria-label="Bajar inclinación"
+                    onClick={() => nudgeIncline(-0.5)}
+                  >
+                    −
+                  </button>
+                  <p className="b-run-stepper__value">
+                    {inclinePercent}
+                    <span>%</span>
+                  </p>
+                  <button
+                    type="button"
+                    className="b-run-stepper__btn"
+                    aria-label="Subir inclinación"
+                    onClick={() => nudgeIncline(0.5)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
 
-      <div className="b-run-actions">
-        <button
-          type="button"
-          className="b-run-cta"
-          disabled={saving}
-          onClick={() => void handleCreate()}
-        >
-          <IconCheck />
-          {saving ? 'Guardando…' : 'Registrar caminadora'}
-        </button>
-        {editingId ? (
-          <div className="b-run-edit-actions">
-            <button
-              type="button"
-              className="b-run-action"
-              disabled={saving}
-              onClick={() => void handleUpdate()}
-            >
-              Guardar cambios
-            </button>
-            <button
-              type="button"
-              className="b-run-action b-run-action--danger"
-              disabled={saving}
-              onClick={() => void handleDelete()}
-            >
-              Eliminar
-            </button>
-          </div>
-        ) : null}
-        {editingId ? (
+            <div className="b-run-control">
+              <span className="b-run-control__icon">
+                <IconClock />
+              </span>
+              <div className="b-run-control__copy">
+                <p className="b-run-control__label">Duración</p>
+                <div className="b-run-presets" role="group" aria-label="Minutos">
+                  {DURATION_PRESETS.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={[
+                        'b-run-preset',
+                        durationMinutes === m ? 'b-run-preset--on' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => setDurationMinutes(m)}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {editingId ? (
+            <p className="b-run-editing">Editando · Registrar crea uno nuevo</p>
+          ) : null}
+          {flash ? <p className="b-run-flash">{flash}</p> : null}
+          {error ? <p className="b-run-error">{error}</p> : null}
+        </div>
+
+        <div className="b-run-actions">
           <button
             type="button"
-            className="b-run-action b-run-action--wide"
+            className="b-run-cta"
             disabled={saving}
-            onClick={resetForm}
+            onClick={() => void handleCreate()}
           >
-            Cancelar edición
+            <IconCheck />
+            {saving ? 'Guardando…' : 'Registrar caminadora'}
           </button>
-        ) : null}
-        <Link to="/" className="b-run-home">
-          Ir a Inicio
-        </Link>
+          {editingId ? (
+            <div className="b-run-edit-actions">
+              <button
+                type="button"
+                className="b-run-action"
+                disabled={saving}
+                onClick={() => void handleUpdate()}
+              >
+                Guardar cambios
+              </button>
+              <button
+                type="button"
+                className="b-run-action b-run-action--danger"
+                disabled={saving}
+                onClick={() => void handleDelete()}
+              >
+                Eliminar
+              </button>
+            </div>
+          ) : null}
+          {editingId ? (
+            <button
+              type="button"
+              className="b-run-action b-run-action--wide"
+              disabled={saving}
+              onClick={resetForm}
+            >
+              Cancelar edición
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="b-run-history-btn"
+            onClick={() => setHistoryOpen(true)}
+          >
+            Recientes{history.length > 0 ? ` (${history.length})` : ''}
+          </button>
+          <Link to="/" className="b-run-home">
+            Ir a Inicio
+          </Link>
+        </div>
       </div>
 
-      <section className="b-run-history">
-        <p className="b-run-history__label">
-          Recientes{history.length > 0 ? ` (${history.length})` : ''}
-        </p>
-        <div className="b-run-history__scroll">
-          {history.length === 0 ? (
-            <p className="b-run-history__empty">Sin registros todavía.</p>
-          ) : (
-            <ul className="b-run-history__list">
-              {history.map((row) => (
-                <li key={row.id}>
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    className={[
-                      'b-run-history__item',
-                      editingId === row.id ? 'b-run-history__item--on' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    onClick={() => selectSession(row)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
-                        selectSession(row)
-                      }
-                    }}
-                  >
-                    <span>{formatTreadmillWhen(row)}</span>
-                    <strong>{formatTreadmillSummary(row)}</strong>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+      {historyOpen ? (
+        <div
+          className="b-run-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Recientes de caminadora"
+        >
+          <button
+            type="button"
+            className="b-run-sheet__scrim"
+            aria-label="Cerrar"
+            onClick={() => setHistoryOpen(false)}
+          />
+          <div className="b-run-sheet__panel">
+            <div className="b-run-sheet__head">
+              <p className="b-run-sheet__kicker">// Cardio</p>
+              <h2 className="b-run-sheet__title">Recientes</h2>
+              <button
+                type="button"
+                className="b-run-sheet__close"
+                onClick={() => setHistoryOpen(false)}
+              >
+                Cerrar
+              </button>
+            </div>
+            {history.length === 0 ? (
+              <p className="b-run-history__empty">Sin registros todavía.</p>
+            ) : (
+              <ul className="b-run-history__list">
+                {history.map((row) => (
+                  <li key={row.id}>
+                    <button
+                      type="button"
+                      className={[
+                        'b-run-history__item',
+                        editingId === row.id ? 'b-run-history__item--on' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      onClick={() => selectSession(row)}
+                    >
+                      <span>{formatTreadmillWhen(row)}</span>
+                      <strong>{formatTreadmillSummary(row)}</strong>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-      </section>
+      ) : null}
     </div>
   )
 }
