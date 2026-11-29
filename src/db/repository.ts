@@ -3347,7 +3347,8 @@ export async function listCoachMachines(): Promise<CoachMachineSummary[]> {
         const key = normalizeExerciseName(ex.name)
         if (!key) continue
         const acc = ensureAcc(key, ex.name, day.label)
-        const tagged = sanitizeMuscleGroups(ex.muscleGroups)
+        const own = sanitizeMuscleGroups(ex.muscleGroups)
+        const tagged = own.length ? own : sanitizeMuscleGroups(day.muscleGroups)
         addMuscles(acc, tagged)
         if (ex.underMaintenance) maintenanceByKey.set(key, true)
         for (const alt of ex.alternatives ?? []) {
@@ -3622,7 +3623,8 @@ export async function getRoutineExercisePRs(): Promise<
   if (routine) {
     for (const day of routine.days) {
       for (const ex of day.exercises) {
-        const tagged = sanitizeMuscleGroups(ex.muscleGroups)
+        const own = sanitizeMuscleGroups(ex.muscleGroups)
+        const tagged = own.length ? own : sanitizeMuscleGroups(day.muscleGroups)
         const supportsStraps = supportsStrapsTracking(ex.name, day.muscleGroups)
         upsertEntry(ex.name, day.label, supportsStraps, undefined, tagged, ex.machineId)
         for (const grip of ex.grips ?? []) {
