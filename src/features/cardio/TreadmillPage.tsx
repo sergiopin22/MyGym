@@ -459,6 +459,13 @@ function CinematicTreadmill() {
     }
   }, [])
 
+  // iPhone PWA: al entrar a veces sube el scroll y el header queda bajo el notch.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    const main = document.querySelector('main.focus-main')
+    if (main instanceof HTMLElement) main.scrollTop = 0
+  }, [])
+
   const totalSeconds = durationMinutes * 60
   const distanceKm = useMemo(
     () => distanceKmFromMph(speedMph, totalSeconds),

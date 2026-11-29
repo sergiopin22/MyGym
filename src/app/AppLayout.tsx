@@ -30,11 +30,11 @@ export function AppLayout() {
     cinematic && !isDesktop && location.pathname === '/discos'
   const immersiveRun =
     cinematic && !isDesktop && location.pathname === '/caminadora'
-  const contentTop = immersivePlates
-    ? Math.max(top, standalone ? 12 : 0)
-    : immersiveRun
-      ? // Caminadora necesita más aire bajo el notch que Discos.
-        Math.max(top + 36, standalone ? 72 : 64)
+  // Caminadora: el safe-area lo pone CSS (evita el “salto” del viewport en iPhone).
+  const contentTop = immersiveRun
+    ? 0
+    : immersivePlates
+      ? Math.max(top, standalone ? 12 : 0)
       : isDesktop
         ? Math.max(top + 18, 28)
         : Math.max(top + (standalone ? 32 : 20), standalone ? 80 : 56)

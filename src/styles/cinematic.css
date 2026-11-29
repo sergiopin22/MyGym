@@ -3520,17 +3520,27 @@ html[data-ui-layout='cinematic'] .focus-main--run {
   padding-left: 0 !important;
   padding-right: 0 !important;
   padding-bottom: 0 !important;
-  overflow: hidden;
+  /* Safe-area fijo en CSS: no depende del JS ni se “come” con el scroll del iPhone. */
+  padding-top: max(
+    47px,
+    env(safe-area-inset-top, 0px),
+    var(--sat, 0px)
+  ) !important;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: auto;
 }
 
 html[data-ui-layout='cinematic'] .b-run {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 0;
-  height: 100%;
-  padding-top: 0.35rem;
+  /* Sin height:100% — en iOS con padding del padre provoca overflow y “sube” la vista. */
+  height: auto;
+  max-height: 100%;
   background:
     radial-gradient(120% 55% at 100% 0%, rgba(0, 90, 210, 0.22), transparent 55%),
     linear-gradient(180deg, #080d15 0%, #05070b 100%);
@@ -3538,6 +3548,11 @@ html[data-ui-layout='cinematic'] .b-run {
 
 html[data-ui-layout='cinematic'] .b-run > .b-plates-hero {
   flex-shrink: 0;
+}
+
+html[data-ui-layout='cinematic'] .b-run > .b-plates-hero .b-plates-hero__mark {
+  /* drop-shadow fuerte emborrona el texto del header en Safari iOS */
+  filter: drop-shadow(0 0 10px rgba(0, 140, 255, 0.35));
 }
 
 html[data-ui-layout='cinematic'] .b-run-body {
@@ -3864,7 +3879,7 @@ html[data-ui-layout='cinematic'] .b-run-history__scroll {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   padding-bottom: calc(5.15rem + env(safe-area-inset-bottom, 0px));
