@@ -127,8 +127,8 @@ export function CoachShareBar() {
       <div>
         <h2 className="font-display text-lg font-bold">Enlace para tu coach</h2>
         <p className="mt-1 text-sm text-muted">
-          Cópialo o mándalo por WhatsApp. Él abre la misma pantalla (máquinas y
-          PRs) sin instalar la app ni crear cuenta.
+          Cópialo o mándalo por WhatsApp. Él ve máquinas, PRs y resumen semanal
+          sin instalar la app ni crear cuenta.
         </p>
       </div>
 

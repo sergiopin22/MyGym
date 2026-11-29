@@ -1,6 +1,7 @@
 import {
   getAllExercisePRs,
   getCoachMachineHistory,
+  getWeeklyMachineSummary,
   listCoachMachines,
   type CoachMachineSession,
   type CoachMachineSummary,
@@ -9,8 +10,10 @@ import {
 import { getSupabase, isSupabaseConfigured } from '../../lib/supabase'
 import { getStoredCoachName } from '../../utils/coachName'
 import { getStoredDisplayName } from '../../utils/displayName'
+import { addDaysISO, startOfWeekMonday, todayISODate } from '../../utils/id'
 import { getStoredWeightUnit, type WeightUnit } from '../../utils/weight'
 import { machineIdentityKey } from '../../utils/machineName'
+import type { WeeklyMachineSummary } from '../../utils/weeklySummary'
 
 export function isPublicCoachSharePath(pathname: string): boolean {
   return /^\/coach\/[^/]+\/?$/.test(pathname)
@@ -26,6 +29,11 @@ export interface CoachSharePayload {
   machines: CoachMachineSummary[]
   prs: ExercisePR[]
   historyByMachine: Record<string, CoachMachineSession[]>
+  /**
+   * Resúmenes semanales para la vista coach (solo lectura).
+   * [0] = semana actual, [1] = anterior (si existe).
+   */
+  weeklySummaries?: WeeklyMachineSummary[]
 }
 
 export interface CoachShareRecord {
@@ -72,9 +80,26 @@ export function coachShareUrl(token: string): string {
 export function coachShareWhatsAppText(url: string, athleteName?: string): string {
   const who = athleteName?.trim()
   if (who) {
-    return `Hola, aquí está el historial de ${who} (máquinas y PRs, solo lectura):\n${url}`
+    return `Hola, aquí está el historial de ${who} (máquinas, PRs y resumen semanal, solo lectura):\n${url}`
   }
-  return `Hola, aquí está el historial de mis máquinas y PRs (solo lectura):\n${url}`
+  return `Hola, aquí está el historial de mis máquinas, PRs y resumen semanal (solo lectura):\n${url}`
+}
+
+async function buildWeeklySummariesForShare(): Promise<WeeklyMachineSummary[]> {
+  const thisMonday = todayISODate(startOfWeekMonday())
+  const prevMonday = addDaysISO(thisMonday, -7)
+  const out: WeeklyMachineSummary[] = []
+  try {
+    out.push(await getWeeklyMachineSummary(thisMonday))
+  } catch {
+    /* sin datos de esta semana */
+  }
+  try {
+    out.push(await getWeeklyMachineSummary(prevMonday))
+  } catch {
+    /* sin datos de la anterior */
+  }
+  return out
 }
 
 export async function buildCoachSharePayload(
@@ -89,6 +114,7 @@ export async function buildCoachSharePayload(
         await getCoachMachineHistory(machine.name)
     }),
   )
+  const weeklySummaries = await buildWeeklySummariesForShare()
   return {
     version: 1,
     publishedAt: Date.now(),
@@ -98,6 +124,7 @@ export async function buildCoachSharePayload(
     machines,
     prs,
     historyByMachine,
+    weeklySummaries: weeklySummaries.length ? weeklySummaries : undefined,
   }
 }
 

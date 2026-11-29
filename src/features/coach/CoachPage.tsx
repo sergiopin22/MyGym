@@ -19,8 +19,16 @@ import {
 } from '../../utils/weight'
 import { getStoredCoachName } from '../../utils/coachName'
 import { getStoredDisplayName } from '../../utils/displayName'
+import { formatShortDateEs } from '../../utils/id'
 import { machineIdentityKey } from '../../utils/machineName'
 import { muscleMatchesFilter, MUSCLE_FILTERS } from '../../utils/muscleFilter'
+import {
+  formatSetShort,
+  statusLabelEs,
+  type WeeklyMachineRow,
+  type WeeklyMachineStatus,
+  type WeeklyMachineSummary,
+} from '../../utils/weeklySummary'
 import {
   buildCoachSharePayload,
   fetchCoachSharePayload,
@@ -32,7 +40,7 @@ import { CoachShareBar } from './CoachShareBar'
 import { CoachNamePrompt } from '../settings/CoachNamePrompt'
 import { DisplayNamePrompt } from '../settings/DisplayNamePrompt'
 
-type CoachTab = 'machines' | 'prs'
+type CoachTab = 'machines' | 'prs' | 'weekly'
 
 function formatCoachDate(iso: string): string {
   return new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', {
@@ -93,6 +101,7 @@ export function CoachPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [selectedName, setSelectedName] = useState<string | null>(null)
+  const [weeklyIndex, setWeeklyIndex] = useState(0)
 
   const [nameTick, setNameTick] = useState(0)
   const athleteName = useMemo(() => {
@@ -186,9 +195,15 @@ export function CoachPage() {
     setQuery('')
   }
 
+  const weeklySummaries = payload?.weeklySummaries ?? []
+  const activeWeekly =
+    weeklySummaries[
+      Math.min(Math.max(0, weeklyIndex), Math.max(0, weeklySummaries.length - 1))
+    ] ?? null
+
   const tabBar = (
     <div
-      className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 ring-1 ring-line"
+      className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1 ring-1 ring-line"
       role="tablist"
       aria-label="Vista coach"
     >
@@ -196,6 +211,7 @@ export function CoachPage() {
         [
           { id: 'machines', label: 'Máquinas' },
           { id: 'prs', label: 'PRs' },
+          { id: 'weekly', label: 'Semana' },
         ] as const
       ).map((item) => (
         <button
@@ -203,7 +219,10 @@ export function CoachPage() {
           type="button"
           role="tab"
           aria-selected={tab === item.id}
-          onClick={() => setTab(item.id)}
+          onClick={() => {
+            setTab(item.id)
+            if (item.id === 'weekly') setWeeklyIndex(0)
+          }}
           className={[
             'min-h-11 rounded-xl text-sm font-bold transition',
             tab === item.id
@@ -294,9 +313,9 @@ export function CoachPage() {
               subtitle={
                 isPublic
                   ? athleteName
-                    ? `Historial y PRs de ${athleteName}. Solo lectura.`
-                    : 'Solo lectura. Filtra por máquina o mira todos los PRs.'
-                  : 'Crea un enlace para tu coach. Él lo abre en su celular, sin cuenta.'
+                    ? `Historial, PRs y resumen semanal de ${athleteName}. Solo lectura.`
+                    : 'Solo lectura. Máquinas, PRs y resumen semanal.'
+                  : 'Crea un enlace para tu coach. Él ve máquinas, PRs y resumen semanal.'
               }
               back={
                 isPublic ? undefined : (
@@ -328,8 +347,12 @@ export function CoachPage() {
 
             <div className="mt-4 space-y-3">
               {tabBar}
-              {muscleChips}
-              {search}
+              {tab !== 'weekly' ? (
+                <>
+                  {muscleChips}
+                  {search}
+                </>
+              ) : null}
             </div>
 
             {loading ? (
@@ -347,7 +370,7 @@ export function CoachPage() {
                 unit={unit}
                 onOpen={openMachine}
               />
-            ) : (
+            ) : tab === 'prs' ? (
               <PrList
                 rows={filteredPrs}
                 machines={machines}
@@ -361,11 +384,209 @@ export function CoachPage() {
                 unit={unit}
                 onOpen={openMachine}
               />
+            ) : (
+              <CoachWeeklyPanel
+                summaries={weeklySummaries}
+                active={activeWeekly}
+                weekIndex={weeklyIndex}
+                onWeekIndex={setWeeklyIndex}
+                unit={unit}
+                isPublic={isPublic}
+              />
             )}
           </>
         )}
       </div>
     </div>
+  )
+}
+
+function weeklyStatusClass(status: WeeklyMachineStatus): string {
+  switch (status) {
+    case 'up':
+    case 'new':
+      return 'text-done'
+    case 'down':
+      return 'text-danger'
+    default:
+      return 'text-muted'
+  }
+}
+
+function weeklyStatusMark(status: WeeklyMachineStatus): string {
+  switch (status) {
+    case 'up':
+      return '↑'
+    case 'down':
+      return '↓'
+    case 'same':
+      return '='
+    case 'new':
+      return '★'
+    default:
+      return '·'
+  }
+}
+
+function CoachWeeklyPanel({
+  summaries,
+  active,
+  weekIndex,
+  onWeekIndex,
+  unit,
+  isPublic,
+}: {
+  summaries: WeeklyMachineSummary[]
+  active: WeeklyMachineSummary | null
+  weekIndex: number
+  onWeekIndex: (index: number) => void
+  unit: WeightUnit
+  isPublic: boolean
+}) {
+  if (!summaries.length || !active) {
+    return (
+      <Card className="mt-4 space-y-2">
+        <p className="font-display text-lg font-bold">Sin resumen aún</p>
+        <p className="text-sm text-muted">
+          {isPublic
+            ? 'El atleta tiene que actualizar el enlace coach para incluir el resumen semanal.'
+            : 'Publica o actualiza el enlace coach para que se incluya el resumen semanal.'}
+        </p>
+      </Card>
+    )
+  }
+
+  return (
+    <div className="mt-4 space-y-4">
+      {summaries.length > 1 ? (
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            className="min-h-11 rounded-xl px-3 text-sm font-bold text-muted ring-1 ring-line disabled:opacity-40"
+            disabled={weekIndex >= summaries.length - 1}
+            onClick={() => onWeekIndex(Math.min(summaries.length - 1, weekIndex + 1))}
+          >
+            ← Anterior
+          </button>
+          <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted">
+            {weekIndex === 0 ? 'Esta semana' : 'Semana anterior'}
+          </p>
+          <button
+            type="button"
+            className="min-h-11 rounded-xl px-3 text-sm font-bold text-muted ring-1 ring-line disabled:opacity-40"
+            disabled={weekIndex <= 0}
+            onClick={() => onWeekIndex(Math.max(0, weekIndex - 1))}
+          >
+            Siguiente →
+          </button>
+        </div>
+      ) : null}
+
+      <Card className="space-y-1">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">
+          Rango
+        </p>
+        <p className="font-display text-base font-bold text-fg">
+          {formatShortDateEs(active.weekStart)} –{' '}
+          {formatShortDateEs(active.weekEnd)}
+        </p>
+        <p className="text-xs text-muted">
+          vs {formatShortDateEs(active.prevWeekStart)} –{' '}
+          {formatShortDateEs(active.prevWeekEnd)}
+        </p>
+      </Card>
+
+      <div className="grid grid-cols-4 gap-2">
+        {(
+          [
+            { n: active.counts.up, label: 'Subieron' },
+            { n: active.counts.same, label: 'Igual' },
+            { n: active.counts.down, label: 'Bajaron' },
+            {
+              n: active.counts.new + active.counts.noData,
+              label: 'Otros',
+            },
+          ] as const
+        ).map((item) => (
+          <div
+            key={item.label}
+            className="rounded-2xl bg-surface px-2 py-3 text-center ring-1 ring-line"
+          >
+            <p className="font-display text-xl font-extrabold text-fg">
+              {item.n}
+            </p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+              {item.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {active.champion ? (
+        <Card className="space-y-1">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            Campeón de la semana
+          </p>
+          <p className="font-display text-lg font-bold">{active.champion.name}</p>
+          <p className="text-sm text-muted">
+            {formatSetShort(active.champion.previous, unit)}
+            <span aria-hidden> → </span>
+            {formatSetShort(active.champion.current, unit)}
+          </p>
+        </Card>
+      ) : null}
+
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wide text-muted">
+          Todas las máquinas
+        </p>
+        {active.rows.length === 0 ? (
+          <Card>
+            <p className="text-sm text-muted">
+              Sin máquinas ni series en esta semana.
+            </p>
+          </Card>
+        ) : (
+          <ul className="space-y-2">
+            {active.rows.map((row) => (
+              <CoachWeeklyRow key={row.key} row={row} unit={unit} />
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CoachWeeklyRow({
+  row,
+  unit,
+}: {
+  row: WeeklyMachineRow
+  unit: WeightUnit
+}) {
+  return (
+    <li className="rounded-2xl bg-surface px-3 py-3 ring-1 ring-line">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate font-display text-sm font-bold">{row.name}</p>
+          <p className="mt-1 text-xs text-muted">
+            {formatSetShort(row.previous, unit)}
+            <span aria-hidden> → </span>
+            {formatSetShort(row.current, unit)}
+          </p>
+        </div>
+        <span
+          className={[
+            'shrink-0 text-sm font-bold',
+            weeklyStatusClass(row.status),
+          ].join(' ')}
+          title={statusLabelEs(row.status)}
+        >
+          {weeklyStatusMark(row.status)} {statusLabelEs(row.status)}
+        </span>
+      </div>
+    </li>
   )
 }
 
