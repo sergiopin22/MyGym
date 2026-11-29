@@ -88,16 +88,16 @@ function CircumferenceRing({
           strokeDasharray={`${(clamped / 100) * c} ${c}`}
           transform="rotate(-90 50 50)"
           style={{
-            filter: 'drop-shadow(0 0 8px rgba(0, 122, 255, 0.55))',
+            filter: 'drop-shadow(0 0 8px rgba(var(--b-glow), 0.55))',
             transition: 'stroke-dasharray 1s cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         />
       ) : null}
       <defs>
         <linearGradient id="b-meta-ring" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#32a8ff" />
-          <stop offset="55%" stopColor="#007aff" />
-          <stop offset="100%" stopColor="#0055ff" />
+          <stop offset="0%" stopColor="var(--b-blue-light)" />
+          <stop offset="55%" stopColor="var(--color-brand)" />
+          <stop offset="100%" stopColor="var(--b-blue-deep)" />
         </linearGradient>
       </defs>
     </svg>

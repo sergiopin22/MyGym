@@ -8,6 +8,10 @@ import {
   UI_LAYOUT_STORAGE_KEY,
 } from './layoutMode'
 import { applyCinematicChrome } from './cinematicBrand'
+import {
+  applyCinematicAccent,
+  CINEMATIC_ACCENT_VARS,
+} from '../brand/cinematicAccent'
 
 const CINEMATIC_VARS: Record<string, string> = {
   '--font-sans': '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
@@ -47,6 +51,14 @@ const CINEMATIC_VARS: Record<string, string> = {
   '--b-blue-deep': '#0055ff',
   '--b-blue-light': '#32a8ff',
   '--b-cyan': '#00d4ff',
+  '--b-glow': '0, 122, 255',
+  '--b-glow-deep': '0, 90, 210',
+  '--b-glow-soft': '0, 140, 255',
+  '--b-glow-cyan': '0, 168, 255',
+  '--b-glow-mid': '0, 100, 220',
+  '--b-glow-pale': '80, 180, 255',
+  '--b-glow-ice': '0, 212, 255',
+  '--b-glow-wash': '0, 85, 255',
   '--b-text-secondary': '#a4b0c3',
   '--b-text-disabled': '#586579',
   '--b-success': '#22c55e',
@@ -69,6 +81,8 @@ function clearInlineThemeVars(root: HTMLElement) {
   const keys = new Set<string>([
     ...Object.keys(FOCUS_ACCENTS.orange.vars),
     ...Object.keys(CINEMATIC_VARS),
+    ...Object.keys(CINEMATIC_ACCENT_VARS.blue),
+    ...Object.keys(CINEMATIC_ACCENT_VARS.red),
   ])
   for (const key of keys) {
     root.style.removeProperty(key)
@@ -112,6 +126,7 @@ export function applyCinematicLayout() {
   for (const [key, value] of Object.entries(CINEMATIC_VARS)) {
     root.style.setProperty(key, value)
   }
+  applyCinematicAccent()
 
   applyCinematicChrome(true)
 

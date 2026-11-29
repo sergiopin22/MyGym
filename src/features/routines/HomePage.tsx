@@ -32,6 +32,7 @@ import { useCinematicArt } from '../../hooks/useCinematicArt'
 import { CinematicHoyExtras } from './CinematicHoyExtras'
 import { CinematicSemana } from './CinematicSemana'
 import { CinematicMeta } from './CinematicMeta'
+import { CinematicLookSheet } from './CinematicLookSheet'
 
 function sortDays(days: RoutineDay[]): RoutineDay[] {
   const order = [1, 2, 3, 4, 5, 6, 0]
@@ -135,6 +136,7 @@ export function HomePage() {
   const [missedDays, setMissedDays] = useState<RecoverableMissedDay[]>([])
   const [goalRefresh, setGoalRefresh] = useState(0)
   const [focusDeck, setFocusDeck] = useState<'hoy' | 'semana' | 'meta'>('hoy')
+  const [lookOpen, setLookOpen] = useState(false)
   const [weekExpanded, setWeekExpanded] = useState<Weekday | null>(todayWeekday)
   const [posterEnterKey, setPosterEnterKey] = useState(0)
   const todayChipRef = useRef<HTMLButtonElement | null>(null)
@@ -759,8 +761,8 @@ export function HomePage() {
                 <button
                   type="button"
                   className="b-home-chrome__avatar"
-                  aria-label="Personaje del Diseño B"
-                  onClick={() => navigate('/progreso#temas')}
+                  aria-label="Personaje y color"
+                  onClick={() => setLookOpen(true)}
                 >
                   <img
                     src={art.src}
@@ -1282,6 +1284,9 @@ export function HomePage() {
           )
         ) : null}
       </div>
+      {cinematic && lookOpen ? (
+        <CinematicLookSheet onClose={() => setLookOpen(false)} />
+      ) : null}
       </>
     )
 }
