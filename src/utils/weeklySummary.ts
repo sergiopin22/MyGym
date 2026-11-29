@@ -194,7 +194,7 @@ export function formatWeeklySummaryForCoach(
     `Resumen semanal MyGym (${range})`,
     `vs semana anterior (${vs})`,
     '',
-    `Subieron ${summary.counts.up} · Se mantuvieron ${summary.counts.same} · Bajaron ${summary.counts.down} · Nuevos ${summary.counts.new} · Sin dato ${summary.counts.noData}`,
+    `Subieron ${summary.counts.up} · Se mantuvieron ${summary.counts.same} · Bajaron ${summary.counts.down} · Nuevos ${summary.counts.new}`,
   ]
 
   if (summary.champion) {
@@ -208,6 +208,7 @@ export function formatWeeklySummaryForCoach(
 
   lines.push('', 'Todas las máquinas:')
   for (const row of summary.rows) {
+    if (row.status === 'no_data') continue
     const mark =
       row.status === 'up'
         ? '↑'
@@ -218,19 +219,9 @@ export function formatWeeklySummaryForCoach(
             : row.status === 'new'
               ? '★'
               : '·'
-    if (row.status === 'no_data' && !row.current && !row.previous) {
-      lines.push(`${mark} ${row.name}: sin dato`)
-      continue
-    }
     if (row.status === 'new') {
       lines.push(
         `${mark} ${row.name}: ${formatSetShort(row.current, unit)} (sin semana previa)`,
-      )
-      continue
-    }
-    if (row.status === 'no_data' && row.previous && !row.current) {
-      lines.push(
-        `${mark} ${row.name}: no se hizo (antes ${formatSetShort(row.previous, unit)})`,
       )
       continue
     }

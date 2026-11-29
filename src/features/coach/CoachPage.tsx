@@ -508,10 +508,8 @@ function CoachWeeklyPanel({
             <p className="weekly-counts__l">Bajaron</p>
           </div>
           <div className="weekly-counts__item weekly-counts__item--muted">
-            <p className="weekly-counts__n">
-              {active.counts.new + active.counts.noData}
-            </p>
-            <p className="weekly-counts__l">Otros</p>
+            <p className="weekly-counts__n">{active.counts.new}</p>
+            <p className="weekly-counts__l">Nuevos</p>
           </div>
         </div>
 
@@ -532,13 +530,15 @@ function CoachWeeklyPanel({
 
         <div className="space-y-3">
           <p className="weekly-list-label">Todas las máquinas</p>
-          {active.rows.length === 0 ? (
+          {active.rows.filter((row) => row.status !== 'no_data').length === 0 ? (
             <p className="text-sm text-muted">
               Sin máquinas ni series en esta semana.
             </p>
           ) : (
             <ul className="weekly-list">
-              {active.rows.map((row) => {
+              {active.rows
+                .filter((row) => row.status !== 'no_data')
+                .map((row) => {
                 const isChampion = active.champion?.key === row.key
                 return (
                   <li
@@ -561,15 +561,9 @@ function CoachWeeklyPanel({
                       </span>
                     </div>
                     <p className="weekly-row__sets">
-                      {row.status === 'no_data' && !row.current && !row.previous
-                        ? 'Sin series esta semana ni la anterior'
-                        : row.status === 'no_data' &&
-                            row.previous &&
-                            !row.current
-                          ? `No se hizo · antes ${formatSetShort(row.previous, unit)}`
-                          : row.status === 'new'
-                            ? `${formatSetShort(row.current, unit)} · sin semana previa`
-                            : `${formatSetShort(row.previous, unit)} → ${formatSetShort(row.current, unit)}`}
+                      {row.status === 'new'
+                        ? `${formatSetShort(row.current, unit)} · sin semana previa`
+                        : `${formatSetShort(row.previous, unit)} → ${formatSetShort(row.current, unit)}`}
                     </p>
                   </li>
                 )

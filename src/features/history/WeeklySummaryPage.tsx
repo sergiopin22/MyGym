@@ -182,7 +182,8 @@ export function WeeklySummaryPage() {
     setStage('counts')
 
     const hasChampion = Boolean(summary.champion)
-    const rowCount = summary.rows.length
+    const rowCount = summary.rows.filter((row) => row.status !== 'no_data')
+      .length
     /** Tiempo para ver contadores (chips en cascada + count-up). */
     const countsMs = 1600
     /** Tiempo para mirar al campeón. */
@@ -361,12 +362,12 @@ export function WeeklySummaryPage() {
             >
               <p className="weekly-counts__n">
                 <CountUp
-                  value={summary.counts.noData + summary.counts.new}
+                  value={summary.counts.new}
                   active={countsActive}
                   delayMs={740}
                 />
               </p>
-              <p className="weekly-counts__l">Otros</p>
+              <p className="weekly-counts__l">Nuevos</p>
             </div>
           </div>
 
@@ -389,7 +390,9 @@ export function WeeklySummaryPage() {
             <div className="space-y-3">
               <p className="weekly-list-label">Todas las máquinas</p>
               <ul className="weekly-list">
-                {summary.rows.map((row, i) => (
+                {summary.rows
+                  .filter((row) => row.status !== 'no_data')
+                  .map((row, i) => (
                   <MachineRow
                     key={row.key}
                     row={row}
@@ -402,7 +405,8 @@ export function WeeklySummaryPage() {
                 ))}
               </ul>
 
-              {summary.rows.length === 0 ? (
+              {summary.rows.filter((row) => row.status !== 'no_data').length ===
+              0 ? (
                 <p className="text-sm text-muted">
                   Aún no hay máquinas en la rutina ni series esta semana.
                 </p>
