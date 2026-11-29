@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
+import { AppBrandLogo } from '../components/AppBrandLogo'
 import { PrPanel } from '../features/routines/PrPanel'
 import { useSafeAreaInsets } from '../hooks/useSafeAreaInsets'
 
@@ -161,9 +162,9 @@ export function AppDrawer({
               >
                 Cerrar
               </button>
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-                Mi Gym
-              </p>
+              <div className="mb-1 flex justify-center">
+                <AppBrandLogo variant="css" />
+              </div>
               <h2 className="font-display text-2xl font-extrabold text-fg">Menú</h2>
             </div>
 

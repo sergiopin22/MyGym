@@ -26,6 +26,11 @@ import { BackupReminderCard } from '../backup/BackupReminderCard'
 import { WeeklySummaryBanner } from '../history/WeeklySummaryBanner'
 import { WeeklySummaryHomeCard } from '../history/WeeklySummaryHomeCard'
 import { DisplayNamePrompt } from '../settings/DisplayNamePrompt'
+import { AppBrandLogo } from '../../components/AppBrandLogo'
+import { useTheme } from '../../context/ThemeProvider'
+import { useCinematicArt } from '../../hooks/useCinematicArt'
+import { CinematicHoyExtras } from './CinematicHoyExtras'
+import { CinematicSemana } from './CinematicSemana'
 
 function sortDays(days: RoutineDay[]): RoutineDay[] {
   const order = [1, 2, 3, 4, 5, 6, 0]
@@ -111,6 +116,9 @@ function FocusPosterHero({
 
 export function HomePage() {
   const navigate = useNavigate()
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
+  const { art } = useCinematicArt()
   const todayWeekday = new Date().getDay() as Weekday
   const [routine, setRoutine] = useState<Routine | null>(null)
   const [activeSession, setActiveSession] = useState<WorkoutSession | undefined>()
@@ -238,6 +246,21 @@ export function HomePage() {
       'status' in e && (e.status === 'completed' || e.status === 'skipped'),
   ).length
   const totalCount = displayExercises.length
+  const plannedSets = displayExercises.reduce((sum, ex) => {
+    if ('targetSets' in ex && typeof ex.targetSets === 'number') {
+      return sum + ex.targetSets
+    }
+    if ('sets' in ex && Array.isArray(ex.sets)) return sum + ex.sets.length
+    return sum
+  }, 0)
+  const estMinutes = Math.max(
+    25,
+    Math.round(Math.max(plannedSets, totalCount) * 2.5),
+  )
+  const estLabel =
+    estMinutes >= 60
+      ? `~ ${Math.floor(estMinutes / 60)}h ${String(estMinutes % 60).padStart(2, '0')}m`
+      : `~ ${estMinutes}m`
 
   const todayDone =
     Boolean(completedToday) &&
@@ -602,54 +625,313 @@ export function HomePage() {
               100,
           )
 
+    const ctaLabel = starting
+      ? 'Abriendo…'
+      : activeSession
+        ? 'Continuar entrenamiento'
+        : completedTodayForSelected || (todayDone && isTodaySelected)
+          ? 'Ver entrenamiento de hoy'
+          : 'Comenzar entrenamiento'
+
+    function handlePrimaryCta() {
+      if (activeSession) {
+        void handleStartOrContinue()
+        return
+      }
+      if (completedTodayForSelected || (todayDone && isTodaySelected)) {
+        navigate(
+          `/historial/${(completedTodayForSelected ?? completedToday)?.id}`,
+        )
+        return
+      }
+      if ((isTodaySelected || isRecoveryMode) && !isRestDay) {
+        void handleStartOrContinue()
+      }
+    }
+
+    const showPrimaryCta =
+      Boolean(activeSession) ||
+      Boolean(completedTodayForSelected || (todayDone && isTodaySelected)) ||
+      ((isTodaySelected || isRecoveryMode) && !isRestDay)
+
+    const activeProgressPct = (() => {
+      if (!activeSession) return 0
+      const ex = activeSession.exercises
+      if (ex.length === 0) return 0
+      const done = ex.filter(
+        (e) => e.status === 'completed' || e.status === 'skipped',
+      ).length
+      return Math.round((done / ex.length) * 100)
+    })()
+
+    const weekPanel = (
+      <>
+        {selectedDay && routine && isTodaySelected ? (
+          <RestDayToggle
+            day={selectedDay}
+            routineId={routine.id}
+            compact
+            disabled={todayDone}
+            disabledReason={
+              todayDone
+                ? 'Ya entrenaste hoy: no puedes marcarlo como descanso.'
+                : undefined
+            }
+            onChange={handleDayUpdated}
+          />
+        ) : null}
+        {sessionBody}
+      </>
+    )
+
+    function handleToggleWeekDay(day: RoutineDay) {
+      if (weekExpanded === day.weekday) {
+        setWeekExpanded(null)
+        return
+      }
+      if (recoveryDay && day.id !== recoveryDay.id) {
+        handleClearRecovery()
+      }
+      setSelectedWeekday(day.weekday)
+      setWeekExpanded(day.weekday)
+    }
+
     return (
       <>
       <div
         className="focus-home focus-arena"
         data-deck={focusDeck}
       >
-        <nav className="focus-deck" aria-label="Secciones Focus">
-          {(
-            [
-              { id: 'hoy', label: 'Hoy' },
-              { id: 'semana', label: 'Semana' },
-              { id: 'meta', label: 'Meta' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={[
-                'focus-deck__tab',
-                focusDeck === tab.id ? 'focus-deck__tab--active' : '',
-              ].join(' ')}
-              aria-pressed={focusDeck === tab.id}
-              onClick={() => {
-                setFocusDeck(tab.id)
-                if (tab.id === 'hoy') setPosterEnterKey((k) => k + 1)
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+        {cinematic ? (
+          <header className="b-home-chrome">
+            <div className="b-home-chrome__bar">
+              <AppBrandLogo
+                variant="wide"
+                imgClassName="h-[1.85rem] w-auto max-w-[11rem]"
+              />
+              <div className="b-home-chrome__right">
+                <button
+                  type="button"
+                  className="b-home-chrome__bell"
+                  aria-label="Ajustes y avisos"
+                  onClick={() => navigate('/progreso')}
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+                    <path
+                      d="M15.5 17.5H8.5m7 0a3.5 3.5 0 0 1-7 0m7 0H18a1 1 0 0 0 1-1v-.4c0-.4-.1-.7-.4-1L17 13.5V10a5 5 0 0 0-10 0v3.5L5.4 15.1c-.3.3-.4.6-.4 1v.4a1 1 0 0 0 1 1h1.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="b-home-chrome__avatar"
+                  aria-label="Personaje del Diseño B"
+                  onClick={() => navigate('/progreso#temas')}
+                >
+                  <img src={art.src} alt="" />
+                </button>
+              </div>
+            </div>
+            <nav className="b-home-chrome__tabs" aria-label="Secciones">
+              {(
+                [
+                  { id: 'hoy', label: 'Hoy' },
+                  { id: 'semana', label: 'Semana' },
+                  { id: 'meta', label: 'Meta' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={[
+                    'b-home-chrome__tab',
+                    focusDeck === tab.id ? 'b-home-chrome__tab--active' : '',
+                  ].join(' ')}
+                  aria-pressed={focusDeck === tab.id}
+                  onClick={() => {
+                    setFocusDeck(tab.id)
+                    if (tab.id === 'hoy') setPosterEnterKey((k) => k + 1)
+                    if (tab.id === 'semana' && cinematic && !recoveryDay) {
+                      setWeekExpanded(null)
+                    }
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </header>
+        ) : (
+          <nav className="focus-deck" aria-label="Secciones Focus">
+            {(
+              [
+                { id: 'hoy', label: 'Hoy' },
+                { id: 'semana', label: 'Semana' },
+                { id: 'meta', label: 'Meta' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                className={[
+                  'focus-deck__tab',
+                  focusDeck === tab.id ? 'focus-deck__tab--active' : '',
+                ].join(' ')}
+                aria-pressed={focusDeck === tab.id}
+                onClick={() => {
+                  setFocusDeck(tab.id)
+                  if (tab.id === 'hoy') setPosterEnterKey((k) => k + 1)
+                }}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        )}
 
         {focusDeck === 'hoy' ? (
           <>
-            <FocusPosterHero
-              key={posterEnterKey}
-              progressPct={progressPct}
-              weekday={isRecoveryMode ? recoveryDay!.weekday : todayWeekday}
-              dateLabel={
-                isRecoveryMode ? selectedDateLabel : todayDateLabel
-              }
-              kicker={isRecoveryMode ? 'Arena · Recuperar' : 'Arena · Hoy'}
-              dayLabel={selectedDay?.label ?? 'Sin día'}
-              muscles={selectedDay?.muscleGroups ?? []}
-            />
+            {cinematic ? (
+              <section className="b-home-cinematic-only">
+                <div className="b-hero-card">
+                  <img className="b-hero-card__art" src={art.src} alt="" />
+                  <div className="b-hero-card__mask" aria-hidden />
+                  <div className="b-hero-card__copy">
+                    <p className="b-hero-card__kicker">
+                      {isRecoveryMode
+                        ? '// Recuperar'
+                        : '// Entrenamiento de hoy'}
+                    </p>
+                    <h2 className="b-hero-card__title">
+                      {selectedDay?.label ?? 'Sin día'}
+                    </h2>
+                    <p className="b-hero-card__sub">
+                      {(selectedDay?.muscleGroups ?? []).join(' · ') ||
+                        'Sin grupos musculares'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="b-stat-row">
+                  <div className="b-stat">
+                    <span className="b-stat__icon" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
+                        <path
+                          d="M6 9v6M8 8v8M16 8v8M18 9v6M8 12h8"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span className="b-stat__value">
+                      {totalCount} Ejercicios
+                    </span>
+                  </div>
+                  <div className="b-stat">
+                    <span className="b-stat__icon" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
+                        <path
+                          d="M5 7h14M5 12h14M5 17h14"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span className="b-stat__value">{plannedSets} Series</span>
+                  </div>
+                  <div className="b-stat">
+                    <span className="b-stat__icon" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="7.5"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        />
+                        <path
+                          d="M12 8v4l2.5 1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span className="b-stat__value">
+                      {estLabel} Duración est.
+                    </span>
+                  </div>
+                </div>
+
+                {showPrimaryCta ? (
+                  <button
+                    type="button"
+                    className="b-cta"
+                    disabled={
+                      starting ||
+                      (!(
+                        activeSession ||
+                        completedTodayForSelected ||
+                        (todayDone && isTodaySelected)
+                      ) &&
+                        (selectedDay?.exercises.length ?? 0) === 0)
+                    }
+                    onClick={handlePrimaryCta}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-5 w-5"
+                      fill="currentColor"
+                      aria-hidden
+                    >
+                      <path d="M8 5.5v13l11-6.5L8 5.5Z" />
+                    </svg>
+                    {ctaLabel}
+                  </button>
+                ) : null}
+
+                <CinematicHoyExtras
+                  days={days}
+                  todayWeekday={todayWeekday}
+                  todayDone={todayDone}
+                  hasActiveSession={Boolean(activeSession)}
+                  refreshKey={
+                    goalRefresh +
+                    (completedToday ? 1 : 0) +
+                    (todayDone ? 10 : 0)
+                  }
+                  onSelectDay={(weekday) => {
+                    setSelectedWeekday(weekday)
+                    setWeekExpanded(weekday)
+                    setFocusDeck('semana')
+                  }}
+                  onOpenMeta={() => setFocusDeck('meta')}
+                />
+              </section>
+            ) : null}
+
+            {!cinematic ? (
+              <FocusPosterHero
+                key={posterEnterKey}
+                progressPct={progressPct}
+                weekday={isRecoveryMode ? recoveryDay!.weekday : todayWeekday}
+                dateLabel={
+                  isRecoveryMode ? selectedDateLabel : todayDateLabel
+                }
+                kicker={isRecoveryMode ? 'Arena · Recuperar' : 'Arena · Hoy'}
+                dayLabel={selectedDay?.label ?? 'Sin día'}
+                muscles={selectedDay?.muscleGroups ?? []}
+              />
+            ) : null}
 
             <div className="focus-desktop-hoy-side">
-            <div className="focus-section-pad">
+            <div className="focus-section-pad b-home-focus-only">
               <FocusGymHeatmap
                 refreshKey={
                   goalRefresh * 10 +
@@ -660,7 +942,7 @@ export function HomePage() {
               />
             </div>
 
-            <div className="focus-section-pad">
+            <div className="focus-section-pad b-home-focus-only">
               <WeeklySummaryHomeCard
                 refreshKey={
                   goalRefresh +
@@ -670,15 +952,36 @@ export function HomePage() {
               />
             </div>
 
-            <div className="focus-section-pad">
+            <div
+              className={[
+                'focus-section-pad',
+                cinematic ? 'b-home-secondary' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               <DisplayNamePrompt />
             </div>
 
-            <div className="focus-section-pad">
+            <div
+              className={[
+                'focus-section-pad',
+                cinematic ? 'b-home-secondary' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               <BackupReminderCard />
             </div>
 
-            <div className="focus-section-pad">
+            <div
+              className={[
+                'focus-section-pad',
+                cinematic ? 'b-home-focus-only' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
               <WeeklySummaryBanner />
             </div>
 
@@ -758,6 +1061,26 @@ export function HomePage() {
         ) : null}
 
         {focusDeck === 'semana' ? (
+          cinematic ? (
+            <CinematicSemana
+              days={days}
+              todayWeekday={todayWeekday}
+              expanded={weekExpanded}
+              recoveringId={recoveryDay?.id ?? null}
+              activeDayId={activeSession?.routineDayId ?? null}
+              activeProgressPct={activeProgressPct}
+              todayDone={todayDone}
+              artSrc={art.src}
+              refreshKey={
+                goalRefresh +
+                (completedToday ? 1 : 0) +
+                (activeSession ? 10 : 0)
+              }
+              todayChipRef={todayChipRef}
+              onToggleDay={handleToggleWeekDay}
+              panel={weekPanel}
+            />
+          ) : (
           <section className="focus-week-ladder">
             <header className="focus-week-ladder__head">
               <p className="focus-home-kicker">Mapa semanal</p>
@@ -767,8 +1090,8 @@ export function HomePage() {
                   : 'Tu semana en escalera'}
               </h2>
               <p className="focus-page-sub">
-                Toca un día para abrirlo. Puedes entrenar el de hoy o recuperar
-                un día que te faltó esta semana.
+                Toca un día para abrirlo. Puedes entrenar el de hoy o recuperar un
+                día que te faltó esta semana.
               </p>
             </header>
 
@@ -795,17 +1118,7 @@ export function HomePage() {
                       className="focus-week-ladder__hit"
                       ref={isToday ? todayChipRef : undefined}
                       aria-expanded={open}
-                      onClick={() => {
-                        if (open) {
-                          setWeekExpanded(null)
-                          return
-                        }
-                        if (recoveryDay && day.id !== recoveryDay.id) {
-                          handleClearRecovery()
-                        }
-                        setSelectedWeekday(day.weekday)
-                        setWeekExpanded(day.weekday)
-                      }}
+                      onClick={() => handleToggleWeekDay(day)}
                     >
                       <span className="focus-week-ladder__index" aria-hidden>
                         {String(index + 1).padStart(2, '0')}
@@ -839,21 +1152,7 @@ export function HomePage() {
 
                     {open ? (
                       <div className="focus-week-ladder__panel space-y-3">
-                        {selectedDay && routine && isTodaySelected ? (
-                          <RestDayToggle
-                            day={selectedDay}
-                            routineId={routine.id}
-                            compact
-                            disabled={todayDone}
-                            disabledReason={
-                              todayDone
-                                ? 'Ya entrenaste hoy: no puedes marcarlo como descanso.'
-                                : undefined
-                            }
-                            onChange={handleDayUpdated}
-                          />
-                        ) : null}
-                        {sessionBody}
+                        {weekPanel}
                       </div>
                     ) : null}
                   </li>
@@ -861,15 +1160,22 @@ export function HomePage() {
               })}
             </ul>
           </section>
+          )
         ) : null}
 
         {focusDeck === 'meta' ? (
           <section className="focus-meta-deck">
             <header className="focus-meta-deck__hero">
-              <p className="focus-home-kicker">Vault</p>
-              <h2 className="focus-meta-deck__title">La racha</h2>
+              <p className="focus-home-kicker">
+                {cinematic ? '// Mi meta' : 'Vault'}
+              </p>
+              <h2 className="focus-meta-deck__title">
+                {cinematic ? 'Construye la versión más fuerte' : 'La racha'}
+              </h2>
               <p className="focus-page-sub">
-                Un solo número. Un premio. Sin ruido.
+                {cinematic
+                  ? 'Tu meta de constancia. Sin XP ni niveles: solo disciplina.'
+                  : 'Un solo número. Un premio. Sin ruido.'}
               </p>
             </header>
             <ConstancyGoalCard

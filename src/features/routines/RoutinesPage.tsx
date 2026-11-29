@@ -8,8 +8,13 @@ import { weekdayLabel } from '../../utils/id'
 import { BackupPanel } from '../backup/BackupPanel'
 import { AlternativesBank } from './AlternativesBank'
 import { PageHeader } from '../../ui/PageHeader'
+import { useTheme } from '../../context/ThemeProvider'
+import { useCinematicArt } from '../../hooks/useCinematicArt'
 
 export function RoutinesPage() {
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
+  const { art } = useCinematicArt()
   const { routine, loading, error, setRoutine } = useBootstrapRoutine()
   const [name, setName] = useState('')
 
@@ -76,11 +81,25 @@ export function RoutinesPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        kicker="Focus · Plan"
-        title="Rutinas"
-        subtitle="Desliza los días como un carrusel. Toca uno para editarlo."
-      />
+      {cinematic ? (
+        <section className="b-routines-hero">
+          <img src={art.src} alt="" />
+          <div className="b-routines-hero__mask" aria-hidden />
+          <div className="b-routines-hero__copy">
+            <p className="focus-home-kicker">// Plan</p>
+            <h1>Rutinas</h1>
+            <p className="mt-1 text-sm text-muted">
+              Organiza tus días y mantén la constancia.
+            </p>
+          </div>
+        </section>
+      ) : (
+        <PageHeader
+          kicker="Focus · Plan"
+          title="Rutinas"
+          subtitle="Desliza los días como un carrusel. Toca uno para editarlo."
+        />
+      )}
 
       <Card>
         <TextField

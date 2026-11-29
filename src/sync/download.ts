@@ -6,7 +6,11 @@ import { getSupabase } from '../lib/supabase'
 import { applyTheme } from '../themes/applyTheme'
 import { isThemeId } from '../themes/presets'
 import { applyUiLayout } from '../ui/applyUiLayout'
-import { isFocusAccentId, type FocusAccentId } from '../ui/layoutMode'
+import {
+  isFocusAccentId,
+  isUiLayoutId,
+  type FocusAccentId,
+} from '../ui/layoutMode'
 import {
   isWeightUnit,
   setStoredWeightUnit,
@@ -379,7 +383,11 @@ async function downloadCloudToLocalInner(
         ? prefs.focus_accent
         : undefined
     if (prefs.ui_layout || accent || prefs.theme_id) {
-      applyUiLayout('focus', accent)
+      const layout =
+        prefs.ui_layout && isUiLayoutId(prefs.ui_layout)
+          ? prefs.ui_layout
+          : 'focus'
+      applyUiLayout(layout, accent)
       restoredPreferences = true
     }
     if (prefs.brand_avatar_id && isBrandAvatarId(prefs.brand_avatar_id)) {

@@ -1,4 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { AppBrandLogo } from '../components/AppBrandLogo'
+import { useTheme } from '../context/ThemeProvider'
 
 const LINKS: Array<{
   to: string
@@ -25,21 +27,25 @@ interface DesktopSidebarProps {
 /** Solo visible en PC (lg+). Mobile sigue con FAB. */
 export function DesktopSidebar({ showBackupBadge = false }: DesktopSidebarProps) {
   const navigate = useNavigate()
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
 
   return (
     <aside className="desktop-sidebar desktop-sidebar--focus hidden h-full w-56 shrink-0 flex-col border-r border-line lg:flex">
       <div className="desktop-sidebar__brand flex items-center gap-3 border-b border-line px-4 py-5">
-        <img
-          src="/brand/my-gym-logo.png"
-          alt=""
-          className="h-11 w-11 object-contain"
-        />
-        <div className="min-w-0">
-          <p className="font-display text-sm font-extrabold tracking-tight text-fg">
-            Mi Gym
-          </p>
-          <p className="truncate text-xs text-muted">Focus · PC</p>
-        </div>
+        {cinematic ? (
+          <AppBrandLogo variant="wide" imgClassName="h-10 w-auto max-w-[9.5rem]" />
+        ) : (
+          <AppBrandLogo variant="mark" imgClassName="h-11 w-11 object-contain" />
+        )}
+        {cinematic ? null : (
+          <div className="min-w-0">
+            <p className="font-display text-sm font-extrabold tracking-tight text-fg">
+              Mi Gym
+            </p>
+            <p className="truncate text-xs text-muted">Focus · PC</p>
+          </div>
+        )}
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-3">

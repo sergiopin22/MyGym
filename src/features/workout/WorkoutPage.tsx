@@ -35,10 +35,14 @@ import {
 import { WorkoutPlateFab } from './WorkoutPlateFab'
 import { WorkoutRestTimer } from './WorkoutRestTimer'
 import { PageHeader } from '../../ui/PageHeader'
+import { useTheme } from '../../context/ThemeProvider'
+import { AppBrandLogo } from '../../components/AppBrandLogo'
 
 export function WorkoutPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const navigate = useNavigate()
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
   const [session, setSession] = useState<WorkoutSession | null>(null)
   const [summary, setSummary] = useState<SessionSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -390,7 +394,13 @@ export function WorkoutPage() {
               <Link to="/" className="text-sm font-semibold text-muted hover:text-ink">
                 ← Inicio
               </Link>
-              <p className="focus-page-kicker mt-1">Focus · Gym</p>
+              {cinematic ? (
+                <div className="mt-2">
+                  <AppBrandLogo variant="css" />
+                </div>
+              ) : (
+                <p className="focus-page-kicker mt-1">Focus · Gym</p>
+              )}
               <h1 className="focus-page-title font-display text-[1.85rem] font-extrabold tracking-tight">
                 {session.dayLabel}
               </h1>

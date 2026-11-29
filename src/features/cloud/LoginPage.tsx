@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/Button'
+import { AppBrandLogo } from '../../components/AppBrandLogo'
 import { useAuth } from '../../context/AuthProvider'
+import { useTheme } from '../../context/ThemeProvider'
 
 const PENDING_WEIGHT_ONBOARDING = 'mi-gym-pending-weight-onboarding'
 
@@ -35,6 +37,8 @@ export function hasPendingWeightOnboarding(): boolean {
 /** Pantalla de entrada: sin sesión no se entra a la app. */
 export function LoginPage() {
   const { signIn, signUp } = useAuth()
+  const { uiLayout } = useTheme()
+  const cinematic = uiLayout === 'cinematic'
   const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -64,12 +68,21 @@ export function LoginPage() {
     <div className="flex min-h-dvh w-full flex-col items-center justify-center bg-[#070707] px-5 py-10 lg:px-8">
       <div className="w-full max-w-sm space-y-8 lg:max-w-md">
         <header className="text-center">
-          <img
-            src="/brand/my-gym-logo.png"
-            alt="My Gym"
-            className="mx-auto h-48 w-auto max-w-[14rem] object-contain lg:h-56 lg:max-w-[16rem]"
-          />
-          <h1 className="sr-only">Mi Gym</h1>
+          {cinematic ? (
+            <div className="flex justify-center">
+              <AppBrandLogo
+                variant="wide"
+                imgClassName="mx-auto h-16 w-auto max-w-[16rem] object-contain"
+              />
+            </div>
+          ) : (
+            <img
+              src="/brand/my-gym-logo.png"
+              alt="My Gym"
+              className="mx-auto h-48 w-auto max-w-[14rem] object-contain lg:h-56 lg:max-w-[16rem]"
+            />
+          )}
+          <h1 className="sr-only">{cinematic ? 'MyGym' : 'Mi Gym'}</h1>
           <p className="mt-5 text-sm text-muted">
             Entra con tu cuenta para ver tu rutina, historial y progreso en este
             dispositivo.

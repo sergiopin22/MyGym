@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import { Card } from '../../components/Card'
+import {
+  CINEMATIC_CHARACTERS,
+  getCinematicArt,
+  getStoredCinematicArtId,
+  getStoredCinematicCharacterId,
+  resolveCinematicArt,
+  setStoredCinematicArtId,
+  setStoredCinematicCharacterId,
+  type CinematicArtId,
+  type CinematicCharacterId,
+} from '../../brand/cinematicCharacters'
+import { useTheme } from '../../context/ThemeProvider'
+import { scheduleCloudSync } from '../../sync/autoSync'
+
+export function CinematicCharacterPicker() {
+  const { uiLayout } = useTheme()
+  const [characterId, setCharacterId] = useState<CinematicCharacterId>(() =>
+    getStoredCinematicCharacterId(),
+  )
+  const [artId, setArtId] = useState<CinematicArtId>(() =>
+    getStoredCinematicArtId(),
+  )
+
+  if (uiLayout !== 'cinematic') return null
+
+  const character =
+    CINEMATIC_CHARACTERS.find((c) => c.id === characterId) ??
+    CINEMATIC_CHARACTERS[0]
+  const art = resolveCinematicArt(characterId, artId)
+
+  function pickCharacter(id: CinematicCharacterId) {
+    const next = CINEMATIC_CHARACTERS.find((c) => c.id === id) ?? CINEMATIC_CHARACTERS[0]
+    const nextArt = next.arts[0]
+    setCharacterId(id)
+    setArtId(nextArt.id)
+    setStoredCinematicCharacterId(id)
+    setStoredCinematicArtId(nextArt.id)
+    scheduleCloudSync({ delayMs: 2500 })
+  }
+
+  function pickArt(id: CinematicArtId) {
+    const selected = getCinematicArt(id)
+    setArtId(id)
+    setCharacterId(selected.characterId)
+    setStoredCinematicArtId(id)
+    setStoredCinematicCharacterId(selected.characterId)
+    scheduleCloudSync({ delayMs: 2500 })
+  }
+
+  // setStored* ya dispara el evento de refresh en Home/Rutinas.
+
+  return (
+    <Card className="space-y-4">
+      <div>
+        <h2 className="font-display text-lg font-bold">Personaje · Diseño B</h2>
+        <p className="mt-1 text-sm text-muted">
+          Solo Ippo y Asta. La ilustración se usa en héroes del Diseño B y se
+          guarda en este dispositivo.
+        </p>
+      </div>
+
+      <div className="b-char-gallery">
+        <div className="b-char-gallery__preview">
+          <img src={art.src} alt={`${character.name} — ${art.label}`} />
+        </div>
+
+        <div className="b-char-gallery__chars">
+          {CINEMATIC_CHARACTERS.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={[
+                'b-char-gallery__char',
+                c.id === characterId ? 'b-char-gallery__char--active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => pickCharacter(c.id)}
+            >
+              <p className="b-char-gallery__char-name">{c.name}</p>
+              <p className="b-char-gallery__char-series">{c.series}</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="b-char-gallery__arts">
+          {character.arts.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              className={[
+                'b-char-gallery__art',
+                a.id === art.id ? 'b-char-gallery__art--active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-label={a.label}
+              onClick={() => pickArt(a.id)}
+            >
+              <img src={a.src} alt="" />
+            </button>
+          ))}
+        </div>
+      </div>
+    </Card>
+  )
+}

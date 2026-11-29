@@ -604,7 +604,7 @@ export function WorkoutExerciseCard({
   )
 
   return (
-    <article className="space-y-3 rounded-3xl border border-line bg-surface-elevated p-4 shadow-[0_10px_30px_-20px_rgba(12,26,20,0.45)]">
+    <article className="workout-ex-card space-y-3 rounded-3xl border border-line bg-surface-elevated p-4 shadow-[0_10px_30px_-20px_rgba(12,26,20,0.45)]">
       <div className="flex gap-3">
         <ExerciseThumb
           routineExerciseId={exercise.routineExerciseId}

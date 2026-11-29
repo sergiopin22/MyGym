@@ -33,9 +33,9 @@ export function ProgressPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        kicker="Focus · Sistema"
+        kicker="Sistema"
         title="Ajustes"
-        subtitle="Acento Focus, nube, respaldo y preferencias."
+        subtitle="Diseño A/B, acento Focus, nube, respaldo y preferencias."
       />
 
       <Card className="space-y-2">

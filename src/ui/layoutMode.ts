@@ -1,4 +1,4 @@
-export type UiLayoutId = 'classic' | 'focus'
+export type UiLayoutId = 'classic' | 'focus' | 'cinematic'
 
 export const FOCUS_ACCENT_IDS = [
   'green',
@@ -20,7 +20,7 @@ export const DEFAULT_FOCUS_ACCENT: FocusAccentId = 'orange'
 export const OXIDE_STYLE_MIGRATION_KEY = 'mi-gym-style-oxide-v1'
 
 export function isUiLayoutId(value: string): value is UiLayoutId {
-  return value === 'classic' || value === 'focus'
+  return value === 'classic' || value === 'focus' || value === 'cinematic'
 }
 
 export function isFocusAccentId(value: string): value is FocusAccentId {
@@ -32,11 +32,14 @@ export function getStoredUiLayout(): UiLayoutId {
     const raw = localStorage.getItem(UI_LAYOUT_STORAGE_KEY)
     if (raw === 'classic') {
       localStorage.setItem(UI_LAYOUT_STORAGE_KEY, 'focus')
+      return 'focus'
     }
+    if (raw === 'cinematic') return 'cinematic'
+    if (raw === 'focus') return 'focus'
   } catch {
     /* ignore */
   }
-  return 'focus'
+  return DEFAULT_UI_LAYOUT
 }
 
 export function getStoredFocusAccent(): FocusAccentId {

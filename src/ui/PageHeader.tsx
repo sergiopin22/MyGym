@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTheme } from '../context/ThemeProvider'
 
 interface PageHeaderProps {
   title: string
@@ -11,6 +12,11 @@ interface PageHeaderProps {
   forceFocus?: boolean
 }
 
+function cinematicKicker(kicker: string, title: string): string {
+  const cleaned = kicker.replace(/^Focus(\s*·\s*)?/i, '').trim()
+  return `// ${cleaned || title}`
+}
+
 export function PageHeader({
   title,
   subtitle,
@@ -19,16 +25,28 @@ export function PageHeader({
   action,
   className = '',
 }: PageHeaderProps) {
+  const { uiLayout } = useTheme()
+  const coachView =
+    typeof document !== 'undefined' &&
+    document.documentElement.dataset.coachView === '1'
+  const cinematic = uiLayout === 'cinematic' && !coachView
+
   return (
     <header
-      className={['focus-page-header focus-page-header--active space-y-2 pt-2', className].join(
-        ' ',
-      )}
+      className={[
+        'focus-page-header focus-page-header--active space-y-2 pt-2',
+        cinematic ? 'b-page-header' : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       {back}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <p className="focus-page-kicker">{kicker}</p>
+          <p className="focus-page-kicker">
+            {cinematic ? cinematicKicker(kicker, title) : kicker}
+          </p>
           <h1 className="focus-page-title font-display font-extrabold tracking-tight text-fg">
             {title}
           </h1>

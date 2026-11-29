@@ -66,7 +66,7 @@ export const SUPABASE_SYNC_INVENTORY = {
       cloud: 'user_preferences',
       includes: [
         'themeId',
-        'uiLayout (focus)',
+        'uiLayout (focus | cinematic)',
         'focusAccent',
         'brandAvatarId',
         'avatarMode (preset/custom)',

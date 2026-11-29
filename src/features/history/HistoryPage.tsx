@@ -23,35 +23,21 @@ export function HistoryPage() {
         kicker="Focus · Archivo"
         title="Historial"
         subtitle="Entrenamientos guardados. Copia el resumen o ábrelo en vista coach."
-        action={
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            <Link
-              to="/historial/resumen-semanal"
-              className="inline-flex min-h-11 items-center rounded-xl bg-chrome px-3 py-2 text-sm font-bold text-chrome-fg"
-            >
-              Resumen semanal
-            </Link>
-            <Link
-              to="/historial/cargar-ejercicio"
-              className="inline-flex min-h-11 items-center rounded-xl bg-brand-soft px-3 py-2 text-sm font-bold text-fg"
-            >
-              Cargar un ejercicio
-            </Link>
-            <Link
-              to="/historial/cargar"
-              className="inline-flex min-h-11 items-center rounded-xl bg-brand-soft px-3 py-2 text-sm font-bold text-fg"
-            >
-              Cargar día completo
-            </Link>
-            <Link
-              to="/coach"
-              className="inline-flex min-h-11 items-center rounded-xl bg-brand-soft px-3 py-2 text-sm font-bold text-fg"
-            >
-              Vista coach
-            </Link>
-          </div>
-        }
       />
+      <div className="b-action-row">
+        <Link to="/historial/resumen-semanal" className="b-chip-link">
+          Resumen
+        </Link>
+        <Link to="/historial/cargar-ejercicio" className="b-chip-link">
+          Cargar ejercicio
+        </Link>
+        <Link to="/historial/cargar" className="b-chip-link">
+          Cargar día
+        </Link>
+        <Link to="/coach" className="b-chip-link">
+          Coach
+        </Link>
+      </div>
 
       <HistoryList />
     </div>
