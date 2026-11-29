@@ -25,7 +25,6 @@ import { muscleMatchesFilter, MUSCLE_FILTERS } from '../../utils/muscleFilter'
 import {
   formatSetShort,
   statusLabelEs,
-  type WeeklyMachineRow,
   type WeeklyMachineStatus,
   type WeeklyMachineSummary,
 } from '../../utils/weeklySummary'
@@ -401,19 +400,21 @@ export function CoachPage() {
   )
 }
 
-function weeklyStatusClass(status: WeeklyMachineStatus): string {
+function coachWeeklyStatusClass(status: WeeklyMachineStatus): string {
   switch (status) {
     case 'up':
     case 'new':
-      return 'text-done'
+      return 'weekly-row--up'
     case 'down':
-      return 'text-danger'
+      return 'weekly-row--down'
+    case 'same':
+      return 'weekly-row--same'
     default:
-      return 'text-muted'
+      return 'weekly-row--muted'
   }
 }
 
-function weeklyStatusMark(status: WeeklyMachineStatus): string {
+function coachWeeklyStatusMark(status: WeeklyMachineStatus): string {
   switch (status) {
     case 'up':
       return '↑'
@@ -456,137 +457,128 @@ function CoachWeeklyPanel({
     )
   }
 
+  const canPrev = weekIndex < summaries.length - 1
+  const canNext = weekIndex > 0
+
   return (
-    <div className="mt-4 space-y-4">
-      {summaries.length > 1 ? (
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            className="min-h-11 rounded-xl px-3 text-sm font-bold text-muted ring-1 ring-line disabled:opacity-40"
-            disabled={weekIndex >= summaries.length - 1}
-            onClick={() => onWeekIndex(Math.min(summaries.length - 1, weekIndex + 1))}
-          >
-            ← Anterior
-          </button>
-          <p className="text-center text-xs font-semibold uppercase tracking-wide text-muted">
-            {weekIndex === 0 ? 'Esta semana' : 'Semana anterior'}
+    <div className="weekly-summary-page mt-4 space-y-5">
+      <div className="weekly-week-nav">
+        <button
+          type="button"
+          className="weekly-week-nav__btn"
+          disabled={!canPrev}
+          onClick={() => onWeekIndex(weekIndex + 1)}
+          aria-label="Semana anterior"
+        >
+          ←
+        </button>
+        <div className="weekly-week-nav__label">
+          <p className="weekly-week-nav__range">
+            {formatShortDateEs(active.weekStart)} –{' '}
+            {formatShortDateEs(active.weekEnd)}
           </p>
-          <button
-            type="button"
-            className="min-h-11 rounded-xl px-3 text-sm font-bold text-muted ring-1 ring-line disabled:opacity-40"
-            disabled={weekIndex <= 0}
-            onClick={() => onWeekIndex(Math.max(0, weekIndex - 1))}
-          >
-            Siguiente →
-          </button>
+          <p className="weekly-week-nav__vs">
+            vs {formatShortDateEs(active.prevWeekStart)} –{' '}
+            {formatShortDateEs(active.prevWeekEnd)}
+          </p>
         </div>
-      ) : null}
-
-      <Card className="space-y-1">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">
-          Rango
-        </p>
-        <p className="font-display text-base font-bold text-fg">
-          {formatShortDateEs(active.weekStart)} –{' '}
-          {formatShortDateEs(active.weekEnd)}
-        </p>
-        <p className="text-xs text-muted">
-          vs {formatShortDateEs(active.prevWeekStart)} –{' '}
-          {formatShortDateEs(active.prevWeekEnd)}
-        </p>
-      </Card>
-
-      <div className="grid grid-cols-4 gap-2">
-        {(
-          [
-            { n: active.counts.up, label: 'Subieron' },
-            { n: active.counts.same, label: 'Igual' },
-            { n: active.counts.down, label: 'Bajaron' },
-            {
-              n: active.counts.new + active.counts.noData,
-              label: 'Otros',
-            },
-          ] as const
-        ).map((item) => (
-          <div
-            key={item.label}
-            className="rounded-2xl bg-surface px-2 py-3 text-center ring-1 ring-line"
-          >
-            <p className="font-display text-xl font-extrabold text-fg">
-              {item.n}
-            </p>
-            <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
-              {item.label}
-            </p>
-          </div>
-        ))}
+        <button
+          type="button"
+          className="weekly-week-nav__btn"
+          disabled={!canNext}
+          onClick={() => onWeekIndex(weekIndex - 1)}
+          aria-label="Semana siguiente"
+        >
+          →
+        </button>
       </div>
 
-      {active.champion ? (
-        <Card className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">
-            Campeón de la semana
-          </p>
-          <p className="font-display text-lg font-bold">{active.champion.name}</p>
-          <p className="text-sm text-muted">
-            {formatSetShort(active.champion.previous, unit)}
-            <span aria-hidden> → </span>
-            {formatSetShort(active.champion.current, unit)}
-          </p>
-        </Card>
-      ) : null}
+      <div key={active.weekStart} className="weekly-stage space-y-4">
+        <div className="weekly-counts weekly-counts--in">
+          <div className="weekly-counts__item weekly-counts__item--up">
+            <p className="weekly-counts__n">{active.counts.up}</p>
+            <p className="weekly-counts__l">Subieron</p>
+          </div>
+          <div className="weekly-counts__item weekly-counts__item--same">
+            <p className="weekly-counts__n">{active.counts.same}</p>
+            <p className="weekly-counts__l">Igual</p>
+          </div>
+          <div className="weekly-counts__item weekly-counts__item--down">
+            <p className="weekly-counts__n">{active.counts.down}</p>
+            <p className="weekly-counts__l">Bajaron</p>
+          </div>
+          <div className="weekly-counts__item weekly-counts__item--muted">
+            <p className="weekly-counts__n">
+              {active.counts.new + active.counts.noData}
+            </p>
+            <p className="weekly-counts__l">Otros</p>
+          </div>
+        </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">
-          Todas las máquinas
-        </p>
-        {active.rows.length === 0 ? (
-          <Card>
+        {active.champion ? (
+          <div className="weekly-champion">
+            <p className="weekly-champion__crown" aria-hidden>
+              👑
+            </p>
+            <p className="weekly-champion__kicker">Campeón de la semana</p>
+            <p className="weekly-champion__name">{active.champion.name}</p>
+            <p className="weekly-champion__sets">
+              {formatSetShort(active.champion.previous, unit)}
+              <span aria-hidden> → </span>
+              {formatSetShort(active.champion.current, unit)}
+            </p>
+          </div>
+        ) : null}
+
+        <div className="space-y-3">
+          <p className="weekly-list-label">Todas las máquinas</p>
+          {active.rows.length === 0 ? (
             <p className="text-sm text-muted">
               Sin máquinas ni series en esta semana.
             </p>
-          </Card>
-        ) : (
-          <ul className="space-y-2">
-            {active.rows.map((row) => (
-              <CoachWeeklyRow key={row.key} row={row} unit={unit} />
-            ))}
-          </ul>
-        )}
+          ) : (
+            <ul className="weekly-list">
+              {active.rows.map((row) => {
+                const isChampion = active.champion?.key === row.key
+                return (
+                  <li
+                    key={row.key}
+                    className={[
+                      'weekly-row',
+                      coachWeeklyStatusClass(row.status),
+                      isChampion ? 'weekly-row--champion' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <div className="weekly-row__top">
+                      <span className="weekly-row__mark" aria-hidden>
+                        {isChampion ? '👑' : coachWeeklyStatusMark(row.status)}
+                      </span>
+                      <span className="weekly-row__name">{row.name}</span>
+                      <span className="weekly-row__status">
+                        {isChampion ? 'Campeón' : statusLabelEs(row.status)}
+                      </span>
+                    </div>
+                    <p className="weekly-row__sets">
+                      {row.status === 'no_data' && !row.current && !row.previous
+                        ? 'Sin series esta semana ni la anterior'
+                        : row.status === 'no_data' &&
+                            row.previous &&
+                            !row.current
+                          ? `No se hizo · antes ${formatSetShort(row.previous, unit)}`
+                          : row.status === 'new'
+                            ? `${formatSetShort(row.current, unit)} · sin semana previa`
+                            : `${formatSetShort(row.previous, unit)} → ${formatSetShort(row.current, unit)}`}
+                    </p>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
-  )
-}
-
-function CoachWeeklyRow({
-  row,
-  unit,
-}: {
-  row: WeeklyMachineRow
-  unit: WeightUnit
-}) {
-  return (
-    <li className="rounded-2xl bg-surface px-3 py-3 ring-1 ring-line">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate font-display text-sm font-bold">{row.name}</p>
-          <p className="mt-1 text-xs text-muted">
-            {formatSetShort(row.previous, unit)}
-            <span aria-hidden> → </span>
-            {formatSetShort(row.current, unit)}
-          </p>
-        </div>
-        <span
-          className={[
-            'shrink-0 text-sm font-bold',
-            weeklyStatusClass(row.status),
-          ].join(' ')}
-          title={statusLabelEs(row.status)}
-        >
-          {weeklyStatusMark(row.status)} {statusLabelEs(row.status)}
-        </span>
-      </div>
-    </li>
   )
 }
 
