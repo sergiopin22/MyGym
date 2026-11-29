@@ -134,8 +134,6 @@ interface WorkoutExerciseCardProps {
   editMode?: boolean
   /** Se dispara al marcar una serie que rompe PR (solo entreno en vivo) */
   onLivePr?: (pr: SessionNewPR) => void
-  /** Se dispara al marcar una serie completada (entreno en vivo → timer de descanso) */
-  onSetCompleted?: () => void
 }
 
 export function WorkoutExerciseCard({
@@ -144,7 +142,6 @@ export function WorkoutExerciseCard({
   onSessionChange,
   editMode = false,
   onLivePr,
-  onSetCompleted,
 }: WorkoutExerciseCardProps) {
   const { label, step, toDisplay, toStorage, format } = useWeightUnit()
   const canEdit = editMode || session.status === 'in_progress'
@@ -248,7 +245,6 @@ export function WorkoutExerciseCard({
     onSessionChange(updated)
 
     if (patch.completed === true) {
-      onSetCompleted?.()
       if (onLivePr) {
         try {
           const livePr = await evaluateLiveSetPR(updated, exercise.id, setId)

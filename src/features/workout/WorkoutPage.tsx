@@ -51,7 +51,6 @@ export function WorkoutPage() {
   const [pendingCursor, setPendingCursor] = useState(0)
   const [jumpDirection, setJumpDirection] = useState<'up' | 'down'>('down')
   const [pendingSheetOpen, setPendingSheetOpen] = useState(false)
-  const [restOfferToken, setRestOfferToken] = useState(0)
   const scrollRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -438,7 +437,7 @@ export function WorkoutPage() {
       <div
         ref={scrollRef}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4"
-        style={{ paddingBottom: 'max(5.5rem, calc(env(safe-area-inset-bottom) + 4.5rem))' }}
+        style={{ paddingBottom: 'max(12rem, calc(env(safe-area-inset-bottom) + 11rem))' }}
       >
         <div className="space-y-4">
           {exercises.map((exercise) => (
@@ -452,7 +451,6 @@ export function WorkoutPage() {
                 exercise={exercise}
                 onSessionChange={setSession}
                 onLivePr={(pr) => setLivePrPop(sessionNewPrToCountUp(pr))}
-                onSetCompleted={() => setRestOfferToken((n) => n + 1)}
               />
             </div>
           ))}
@@ -483,7 +481,7 @@ export function WorkoutPage() {
           </p>
         </div>
       </div>
-      <WorkoutRestTimer offerToken={restOfferToken} />
+      <WorkoutRestTimer />
       <WorkoutPendingSheet
         open={pendingSheetOpen}
         items={pendingItems}
