@@ -6,6 +6,7 @@ import {
   abandonConstancyGoal,
   canUseRecoveryThisWeek,
   createConstancyGoal,
+  updateActiveConstancyGoal,
   getActiveConstancyGoal,
   getLatestConstancyGoal,
   getPenanceStatus,
@@ -40,6 +41,8 @@ interface ConstancyGoalCardProps {
   refreshKey?: number
   /** Abre en crear (Diseño B → Actualizar meta) */
   initialMode?: 'view' | 'create' | 'rules'
+  /** Diseño B: cambiar objetivo o premio sin borrar el avance. */
+  keepProgress?: boolean
   /** Tras guardar o cancelar el formulario de crear (Diseño B) */
   onExitCreate?: () => void
 }
@@ -50,6 +53,7 @@ export function ConstancyGoalCard({
   onClearRecovery,
   refreshKey = 0,
   initialMode = 'view',
+  keepProgress = false,
   onExitCreate,
 }: ConstancyGoalCardProps) {
   const [goal, setGoal] = useState<ConstancyGoal | null>(null)
@@ -104,10 +108,33 @@ export function ConstancyGoalCard({
     void reload()
   }, [refreshKey])
 
+  useEffect(() => {
+    if (!keepProgress || goal?.status !== 'active') return
+    setTargetCount(goal.targetCount)
+    setPrizePreset(goal.prizePreset)
+    if (goal.prizePreset === 'custom') setCustomPrize(goal.prizeLabel)
+  }, [keepProgress, goal])
+
   async function handleCreate() {
     setSaving(true)
     setError(null)
     try {
+      const label =
+        prizePreset === 'custom'
+          ? customPrize.trim()
+          : PRIZE_PRESETS.find((p) => p.id === prizePreset)?.label ?? ''
+      if (keepProgress && goal?.status === 'active') {
+        const updated = await updateActiveConstancyGoal({
+          targetCount,
+          prizePreset,
+          prizeLabel: label,
+        })
+        setGoal(updated)
+        setMode('view')
+        await reload()
+        onExitCreate?.()
+        return
+      }
       if (goal?.status === 'active') {
         const ok = window.confirm(
           `Vas a reiniciar la meta actual (${goal.currentCount}/${goal.targetCount} · ${goal.prizeLabel}).\n\nSe borrará el progreso. ¿Continuar?`,
@@ -118,10 +145,6 @@ export function ConstancyGoalCard({
         }
         await abandonConstancyGoal()
       }
-      const label =
-        prizePreset === 'custom'
-          ? customPrize.trim()
-          : PRIZE_PRESETS.find((p) => p.id === prizePreset)?.label ?? ''
       const created = await createConstancyGoal({
         targetCount,
         prizePreset,
@@ -132,7 +155,7 @@ export function ConstancyGoalCard({
       await reload()
       onExitCreate?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo crear la meta')
+      setError(err instanceof Error ? err.message : 'No se pudo guardar la meta')
     } finally {
       setSaving(false)
     }
@@ -404,6 +427,12 @@ export function ConstancyGoalCard({
 
         {mode === 'create' ? (
           <div className="focus-meta-create space-y-4">
+            {keepProgress && active ? (
+              <p className="text-sm text-muted">
+                Llevas {active.currentCount} de {active.targetCount}. Guardar
+                cambia el objetivo o el premio y deja ese avance.
+              </p>
+            ) : null}
             <NumberStepper
               label="¿Cuántos entrenamientos?"
               value={targetCount}
@@ -482,7 +511,11 @@ export function ConstancyGoalCard({
                 Cancelar
               </Button>
               <Button fullWidth onClick={() => void handleCreate()} disabled={saving}>
-                {saving ? 'Guardando…' : 'Guardar meta'}
+                {saving
+                  ? 'Guardando…'
+                  : keepProgress && active
+                    ? 'Guardar cambios'
+                    : 'Guardar meta'}
               </Button>
             </div>
           </div>

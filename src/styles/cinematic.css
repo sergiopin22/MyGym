@@ -199,10 +199,31 @@ html[data-ui-layout='cinematic'] .b-layout-picker__option {
   position: relative;
   aspect-ratio: 3 / 4;
   overflow: hidden;
+  margin: 0;
   border: 1px solid var(--color-line);
   border-radius: var(--b-radius-sm);
   padding: 0;
   background: #05070b;
+}
+
+.b-char-gallery__art-label {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 1.1rem 0.4rem 0.35rem;
+  background: linear-gradient(180deg, transparent, rgba(5, 7, 11, 0.92));
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.b-char-gallery__art-label span {
+  color: var(--b-cyan);
+  font-size: 0.62rem;
 }
 
 .b-char-gallery__art img {
@@ -436,7 +457,7 @@ html[data-ui-layout='cinematic'] .focus-main {
 .b-more-sheet {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 85;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -464,7 +485,7 @@ html[data-ui-layout='cinematic'] .focus-main {
 }
 
 .b-look-sheet {
-  z-index: 80;
+  z-index: 90;
 }
 
 .b-look-sheet__panel {
@@ -550,6 +571,25 @@ html[data-ui-layout='cinematic'] .focus-main {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 20%, #101620 95%);
+}
+
+.b-more-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.b-more-sheet__close {
+  flex: none;
+  min-height: 2.2rem;
+  border: 1px solid var(--b-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  background: rgba(8, 13, 21, 0.9);
+  color: var(--color-fg);
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 
 .b-more-sheet__kicker {
@@ -1439,7 +1479,90 @@ html[data-ui-layout='cinematic'] .b-runway--rest .focus-runway__actions:empty {
 /* ─── Home Meta (Diseño B) ─── */
 html[data-ui-layout='cinematic'] .b-meta {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-ui-layout='cinematic'] .b-meta > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-vault,
+html[data-ui-layout='cinematic'] .focus-meta-create,
+html[data-ui-layout='cinematic'] .focus-meta-rules {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-vault__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-vault__ghost-btn {
+  border: 1px solid var(--b-border);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  background: rgba(16, 22, 32, 0.9);
+  color: var(--b-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-create .flex,
+html[data-ui-layout='cinematic'] .focus-meta-create label,
+html[data-ui-layout='cinematic'] .focus-meta-create p,
+html[data-ui-layout='cinematic'] .focus-meta-create input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-create label > span,
+html[data-ui-layout='cinematic'] .focus-meta-create label > span > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-create > .flex {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-create > .flex > * {
+  width: 100%;
+  min-width: 0;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-rules__title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-rules__list {
+  margin: 0 0 1rem;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.55rem;
+  color: var(--b-text-secondary);
+  font-size: 0.9rem;
+}
+
+html[data-ui-layout='cinematic'] .focus-meta-rules__list li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  html[data-ui-layout='cinematic'] .focus-meta-create > .flex {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 html[data-ui-layout='cinematic'] .b-meta-hero {
@@ -4078,27 +4201,13 @@ html[data-ui-layout='cinematic'] .workout-pending-fab {
   box-shadow: 0 0 0 1px var(--b-border), 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Entrada del arte: se descubre desde la derecha. El texto llega un instante después. */
+/* Entrada del arte: se descubre desde la derecha, sin dejar el cartel en blanco. */
 @keyframes b-art-enter {
   from {
-    opacity: var(--b-art-opacity, 1);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
-    mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: right center;
-    mask-position: right center;
-    -webkit-mask-size: 0% 100%;
-    mask-size: 0% 100%;
+    -webkit-mask-size: 62% 100%;
+    mask-size: 62% 100%;
   }
   to {
-    opacity: var(--b-art-opacity, 1);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
-    mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: right center;
-    mask-position: right center;
     -webkit-mask-size: 140% 100%;
     mask-size: 140% 100%;
   }
@@ -4106,8 +4215,8 @@ html[data-ui-layout='cinematic'] .workout-pending-fab {
 
 @keyframes b-copy-enter {
   from {
-    opacity: 0;
-    transform: translate3d(0, 0.55rem, 0);
+    opacity: 1;
+    transform: translate3d(0, 0.35rem, 0);
   }
   to {
     opacity: 1;
@@ -4116,11 +4225,20 @@ html[data-ui-layout='cinematic'] .workout-pending-fab {
 }
 
 html[data-ui-layout='cinematic'] .b-art-enter {
-  animation: b-art-enter 0.9s cubic-bezier(0.33, 0, 0.2, 1) both;
+  opacity: var(--b-art-opacity, 1);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: right center;
+  mask-position: right center;
+  -webkit-mask-size: 140% 100%;
+  mask-size: 140% 100%;
+  animation: b-art-enter 0.7s cubic-bezier(0.33, 0, 0.2, 1) forwards;
 }
 
 html[data-ui-layout='cinematic'] .b-copy-enter {
-  animation: b-copy-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: b-copy-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

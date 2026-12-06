@@ -4,7 +4,8 @@ import {
   getGymHeatmapData,
 } from '../../db/repository'
 import type { ConstancyGoal, RoutineDay, Weekday } from '../../types'
-import { isoForWeekdayThisWeek, weekdayLabel } from '../../utils/id'
+import { isoForWeekdayThisWeek, todayISODate, weekdayLabel } from '../../utils/id'
+import { cinematicWeekProgress } from './cinematicWeek'
 
 interface CinematicHoyExtrasProps {
   days: RoutineDay[]
@@ -48,6 +49,7 @@ export function CinematicHoyExtras({
       .catch(() => {
         if (!alive) return
         setGoal(null)
+        setDoneDates(new Set())
       })
     return () => {
       alive = false
@@ -61,11 +63,12 @@ export function CinematicHoyExtras({
       .filter(Boolean) as RoutineDay[]
   }, [days])
 
-  const trainingDays = ordered.filter((d) => !d.isRestDay)
-  const doneTraining = trainingDays.filter((d) =>
-    doneDates.has(isoForWeekdayThisWeek(d.weekday)),
-  ).length
-  const weekTarget = Math.max(trainingDays.length, 1)
+  const countedDates = useMemo(() => {
+    const next = new Set(doneDates)
+    if (todayDone) next.add(todayISODate())
+    return next
+  }, [doneDates, todayDone])
+  const { weekDone, weekTarget } = cinematicWeekProgress(ordered, countedDates)
 
   const pct =
     goal && goal.targetCount > 0
@@ -100,14 +103,14 @@ export function CinematicHoyExtras({
         <header className="b-week-strip__head">
           <p>Tu semana</p>
           <span>
-            {doneTraining} / {weekTarget} entrenos
+            {weekDone} / {weekTarget} entrenos
           </span>
         </header>
         <ul className="b-week-strip__days">
           {ordered.map((day) => {
             const iso = isoForWeekdayThisWeek(day.weekday)
             const isToday = day.weekday === todayWeekday
-            const done = doneDates.has(iso)
+            const done = countedDates.has(iso)
             const rest = Boolean(day.isRestDay)
             const play =
               isToday && !rest && !done && (hasActiveSession || !todayDone)
@@ -129,7 +132,7 @@ export function CinematicHoyExtras({
                 >
                   <span className="b-week-strip__dow">{short}</span>
                   <span className="b-week-strip__mark" aria-hidden>
-                    {rest ? '—' : done ? '✓' : play ? '▶' : '—'}
+                    {done ? '✓' : rest ? '—' : play ? '▶' : '—'}
                   </span>
                 </button>
               </li>

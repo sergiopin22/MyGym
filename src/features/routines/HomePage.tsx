@@ -154,10 +154,10 @@ export function HomePage() {
         setRoutine(r)
         setActiveSession(session)
         setCompletedToday(done)
-        if (session) {
+        if (session && uiLayout !== 'cinematic') {
           const sessionDay = r.days.find((d) => d.id === session.routineDayId)
           if (sessionDay) setSelectedWeekday(sessionDay.weekday)
-        } else {
+        } else if (!session) {
           setSelectedWeekday(todayWeekday)
         }
       })
@@ -172,7 +172,7 @@ export function HomePage() {
     return () => {
       alive = false
     }
-  }, [todayWeekday])
+  }, [todayWeekday, uiLayout])
 
   useEffect(() => {
     if (loading || !routine || todayLocatePlayedRef.current) return
@@ -313,15 +313,6 @@ export function HomePage() {
     setError(null)
     try {
       if (activeSession) {
-        if (
-          selectedDay &&
-          activeSession.routineDayId !== selectedDay.id
-        ) {
-          setError(
-            `Ya tienes un entrenamiento en curso (${activeSession.dayLabel}). Continúalo o cancélalo antes de empezar otro.`,
-          )
-          return
-        }
         navigate(`/entrenar/${activeSession.id}`)
         return
       }
@@ -790,8 +781,11 @@ export function HomePage() {
                   aria-pressed={focusDeck === tab.id}
                   onClick={() => {
                     setFocusDeck(tab.id)
-                    if (tab.id === 'hoy') setPosterEnterKey((k) => k + 1)
-                    if (tab.id === 'semana' && cinematic && !recoveryDay) {
+                    if (tab.id === 'hoy') {
+                      setPosterEnterKey((k) => k + 1)
+                      if (!recoveryDay) setSelectedWeekday(todayWeekday)
+                    }
+                    if (tab.id === 'semana' && !recoveryDay) {
                       setWeekExpanded(null)
                     }
                   }}
@@ -949,6 +943,10 @@ export function HomePage() {
                     (todayDone ? 10 : 0)
                   }
                   onSelectDay={(weekday) => {
+                    const day = days.find((d) => d.weekday === weekday)
+                    if (day && recoveryDay && day.id !== recoveryDay.id) {
+                      handleClearRecovery()
+                    }
                     setSelectedWeekday(weekday)
                     setWeekExpanded(weekday)
                     setFocusDeck('semana')

@@ -2778,6 +2778,32 @@ export async function createConstancyGoal(input: {
   return goal
 }
 
+/** Cambia el objetivo o el premio. El avance ya sumado se queda. */
+export async function updateActiveConstancyGoal(input: {
+  targetCount: number
+  prizePreset: PrizePresetId
+  prizeLabel: string
+}): Promise<ConstancyGoal> {
+  const active = await db.constancyGoals.where('status').equals('active').first()
+  if (!active) throw new Error('No hay una meta activa para actualizar.')
+  const target = Math.max(1, Math.floor(input.targetCount))
+  const label = input.prizeLabel.trim()
+  if (!label) throw new Error('Escribe o elige un premio.')
+  const reached = active.currentCount >= target
+  const updated: ConstancyGoal = {
+    ...active,
+    targetCount: target,
+    currentCount: reached ? target : active.currentCount,
+    prizePreset: input.prizePreset,
+    prizeLabel: label,
+    status: reached ? 'completed' : 'active',
+    completedAt: reached ? (active.completedAt ?? Date.now()) : undefined,
+    updatedAt: Date.now(),
+  }
+  await db.constancyGoals.put(updated)
+  return updated
+}
+
 /**
  * Si creaste la meta el mismo día que ya habías entrenado,
  * y el contador quedó en 0, suma ese entreno.

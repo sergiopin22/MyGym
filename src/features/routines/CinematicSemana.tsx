@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react'
 import { getGymHeatmapData } from '../../db/repository'
 import type { RoutineDay, Weekday } from '../../types'
+import { cinematicWeekProgress } from './cinematicWeek'
 import {
   formatShortDateEs,
   isoForWeekdayThisWeek,
@@ -173,8 +174,6 @@ export function CinematicSemana({
             if (cell.done) next.add(cell.date)
           }
         }
-        const today = todayISODate()
-        if (todayDone) next.add(today)
         setDoneDates(next)
         setStreak(heat.streak)
       })
@@ -194,18 +193,15 @@ export function CinematicSemana({
       .filter(Boolean) as RoutineDay[]
   }, [days])
 
-  const trainingDays = ordered.filter((d) => !d.isRestDay)
-  const weekTarget = trainingDays.length
-  const doneOnPlan = trainingDays.filter((d) =>
-    doneDates.has(isoForWeekdayThisWeek(d.weekday)),
-  ).length
-  const recoveredOnRest = ordered.filter(
-    (d) => d.isRestDay && doneDates.has(isoForWeekdayThisWeek(d.weekday)),
-  ).length
-  const weekDone =
-    weekTarget > 0 ? Math.min(weekTarget, doneOnPlan + recoveredOnRest) : 0
-  const weekPct =
-    weekTarget > 0 ? Math.round((weekDone / weekTarget) * 100) : 0
+  const countedDates = useMemo(() => {
+    const next = new Set(doneDates)
+    if (todayDone) next.add(todayISODate())
+    return next
+  }, [doneDates, todayDone])
+  const { weekDone, weekTarget, weekPct } = cinematicWeekProgress(
+    ordered,
+    countedDates,
+  )
 
   return (
     <section className="b-semana">
@@ -286,7 +282,7 @@ export function CinematicSemana({
           const iso = isoForWeekdayThisWeek(day.weekday)
           const isToday = day.weekday === todayWeekday
           const rest = Boolean(day.isRestDay)
-          const done = doneDates.has(iso)
+          const done = countedDates.has(iso)
           const recovering = recoveringId === day.id
           const open = expanded === day.weekday
           const short = weekdayLabel(day.weekday).slice(0, 3).toUpperCase()

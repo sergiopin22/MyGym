@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   canUseRecoveryThisWeek,
   getActiveConstancyGoal,
+  getActiveRoutine,
   getGymHeatmapData,
   getLatestConstancyGoal,
   getPenanceStatus,
   getRecoverableMissedDays,
   type RecoverableMissedDay,
 } from '../../db/repository'
-import type { ConstancyGoal, RoutineDay } from '../../types'
-import { formatShortDateEs, weekdayLabel } from '../../utils/id'
+import type { ConstancyGoal, RoutineDay, Weekday } from '../../types'
+import { formatShortDateEs, todayISODate, weekdayLabel } from '../../utils/id'
+import { cinematicWeekProgress } from './cinematicWeek'
 import { ConstancyGoalCard } from './ConstancyGoalCard'
 
 interface CinematicMetaProps {
@@ -118,7 +120,7 @@ export function CinematicMeta({
   const [missedDays, setMissedDays] = useState<RecoverableMissedDay[]>([])
   const [canRecover, setCanRecover] = useState(false)
   const [weekDone, setWeekDone] = useState(0)
-  const [weekTarget, setWeekTarget] = useState(4)
+  const [weekTarget, setWeekTarget] = useState(0)
   const [dialPct, setDialPct] = useState(0)
   const [dialCount, setDialCount] = useState(0)
   const [penance, setPenance] = useState<{
@@ -140,14 +142,28 @@ export function CinematicMeta({
       getPenanceStatus(),
       getGymHeatmapData({ weekCount: 8 }),
     ])
-      .then(([active, latest, missed, ok, pen, heat]) => {
+      .then(async ([active, latest, missed, ok, pen, heat]) => {
         if (!alive) return
         setGoal(active ?? latest ?? null)
         setMissedDays(missed)
         setCanRecover(ok)
         setPenance(pen)
-        setWeekDone(heat.weekCount)
-        setWeekTarget(heat.weekTarget)
+        const routine = await getActiveRoutine()
+        if (!alive) return
+        const order = [1, 2, 3, 4, 5, 6, 0] as Weekday[]
+        const ordered = order
+          .map((weekday) => routine?.days.find((day) => day.weekday === weekday))
+          .filter((day): day is RoutineDay => Boolean(day))
+        const dates = new Set<string>()
+        for (const week of heat.weeks) {
+          for (const cell of week) {
+            if (cell.done) dates.add(cell.date)
+          }
+        }
+        if (heat.doneToday) dates.add(todayISODate())
+        const progress = cinematicWeekProgress(ordered, dates)
+        setWeekDone(progress.weekDone)
+        setWeekTarget(progress.weekTarget)
       })
       .catch(() => {
         if (!alive) return
@@ -239,7 +255,7 @@ export function CinematicMeta({
           >
             ← Volver
           </button>
-          <p>Actualizar meta</p>
+          <p>{active ? 'Actualizar meta' : 'Crear meta'}</p>
         </header>
         <ConstancyGoalCard
           recoveryDayId={recoveryDayId}
@@ -247,6 +263,7 @@ export function CinematicMeta({
           onClearRecovery={onClearRecovery}
           refreshKey={refreshKey + 1}
           initialMode="create"
+          keepProgress={Boolean(active)}
           onExitCreate={() => setEditing(false)}
         />
       </section>

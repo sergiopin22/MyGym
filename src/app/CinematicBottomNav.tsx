@@ -245,7 +245,7 @@ export function CinematicBottomNav({
         className={[
           'b-tools-fab-anchor',
           moreOpen ? 'b-tools-fab-anchor--open' : '',
-          prsOpen ? 'b-tools-fab-anchor--hidden' : '',
+          moreOpen || prsOpen ? 'b-tools-fab-anchor--hidden' : '',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -335,8 +335,17 @@ export function CinematicBottomNav({
               />
             </div>
             <div className="b-more-sheet__head">
-              <p className="b-more-sheet__kicker">// Menú</p>
-              <h2 className="b-more-sheet__title">Navega por toda la app</h2>
+              <div>
+                <p className="b-more-sheet__kicker">// Menú</p>
+                <h2 className="b-more-sheet__title">Navega por toda la app</h2>
+              </div>
+              <button
+                type="button"
+                className="b-more-sheet__close"
+                onClick={() => setMoreOpen(false)}
+              >
+                Cerrar
+              </button>
             </div>
             <ul className="b-more-sheet__list">
               {MORE_LINKS.map((link) => (

@@ -220,7 +220,16 @@ const SLOT_OFFSET: Record<CinematicArtSlot, number> = {
   pr: 2,
 }
 
-/** Misma serie/personaje; ilustración distinta por pantalla. */
+/** Cada pantalla tiene su póster. No depende de la ilustración anclada. */
+const SCREEN_ART: Record<
+  CinematicCharacterId,
+  readonly [CinematicArtId, CinematicArtId, CinematicArtId]
+> = {
+  ippo: ['ippo-punch', 'ippo-towel', 'ippo-wraps'],
+  asta: ['asta-sword-aura', 'asta-sword-energy', 'asta-sword-shoulder'],
+}
+
+/** Misma serie/personaje; ilustración fija por pantalla. */
 export function resolveCinematicArtForSlot(
   characterId: CinematicCharacterId,
   preferredArtId: CinematicArtId,
@@ -231,13 +240,9 @@ export function resolveCinematicArtForSlot(
   if (arts.length === 0) {
     return resolveCinematicArt(characterId, preferredArtId)
   }
-  const preferred = resolveCinematicArt(characterId, preferredArtId)
-  const start = Math.max(
-    0,
-    arts.findIndex((a) => a.id === preferred.id),
-  )
-  const offset = SLOT_OFFSET[slot] % arts.length
-  return applyCinematicAccentArt(arts[(start + offset) % arts.length])
+  const id = SCREEN_ART[characterId][SLOT_OFFSET[slot]]
+  const art = arts.find((a) => a.id === id) ?? arts[0]
+  return applyCinematicAccentArt(art)
 }
 
 /**
@@ -247,44 +252,67 @@ export function resolveCinematicArtForSlot(
  */
 const ACCENT_ART: Record<
   'blue' | 'red',
-  Partial<Record<CinematicArtId, Pick<CinematicArt, 'src' | 'objectPosition'>>>
+  Partial<Record<CinematicArtId, Pick<CinematicArt, 'src' | 'objectPosition' | 'label'>>>
 > = {
   blue: {
     'ippo-wraps': {
+      label: 'Ring',
       src: '/design-b/characters/ippo/blue-ring.webp',
       objectPosition: '50% 28%',
     },
   },
   red: {
     'ippo-punch': {
+      label: 'Guardia',
       src: '/design-b/characters/ippo/red-guard.webp',
       objectPosition: '74% 20%',
     },
     'ippo-towel': {
+      label: 'Gancho',
       src: '/design-b/characters/ippo/red-punch.webp',
       objectPosition: '58% 16%',
     },
     'ippo-wraps': {
+      label: 'Ring',
       src: '/design-b/characters/ippo/red-ring.webp',
       objectPosition: '50% 28%',
     },
     'asta-sword-aura': {
+      label: 'Aura',
       src: '/design-b/characters/asta/red-wide.webp',
       objectPosition: '72% 18%',
     },
     'asta-sword-energy': {
+      label: 'Espada',
       src: '/design-b/characters/asta/red-vertical.webp',
       objectPosition: '50% 12%',
     },
     'asta-sword-shoulder': {
+      label: 'Detalle',
       src: '/design-b/characters/asta/red-vertical.webp',
       objectPosition: '48% 10%',
     },
   },
 }
 
+/** Póster de Hoy, Semana y Meta, en ese orden, con el color activo. */
+export function cinematicScreenArts(
+  characterId: CinematicCharacterId,
+): CinematicArt[] {
+  const character = getCinematicCharacter(characterId)
+  return SCREEN_ART[characterId].map((id) => {
+    const art = character.arts.find((a) => a.id === id) ?? character.arts[0]
+    return applyCinematicAccentArt(art)
+  })
+}
+
 export function applyCinematicAccentArt(art: CinematicArt): CinematicArt {
   const look = ACCENT_ART[getStoredCinematicAccent()][art.id]
   if (!look) return art
-  return { ...art, src: look.src, objectPosition: look.objectPosition }
+  return {
+    ...art,
+    label: look.label ?? art.label,
+    src: look.src,
+    objectPosition: look.objectPosition,
+  }
 }

@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Card } from '../../components/Card'
 import {
   CINEMATIC_CHARACTERS,
-  applyCinematicAccentArt,
-  getCinematicArt,
+  cinematicScreenArts,
   getStoredCinematicArtId,
   getStoredCinematicCharacterId,
-  resolveCinematicArt,
+  resolveCinematicArtForSlot,
   setStoredCinematicArtId,
   setStoredCinematicCharacterId,
   type CinematicArtId,
@@ -29,7 +28,7 @@ export function CinematicCharacterPicker() {
   const character =
     CINEMATIC_CHARACTERS.find((c) => c.id === characterId) ??
     CINEMATIC_CHARACTERS[0]
-  const art = resolveCinematicArt(characterId, artId)
+  const art = resolveCinematicArtForSlot(characterId, artId, 'hoy')
 
   function pickCharacter(id: CinematicCharacterId) {
     const next = CINEMATIC_CHARACTERS.find((c) => c.id === id) ?? CINEMATIC_CHARACTERS[0]
@@ -41,24 +40,13 @@ export function CinematicCharacterPicker() {
     scheduleCloudSync({ delayMs: 2500 })
   }
 
-  function pickArt(id: CinematicArtId) {
-    const selected = getCinematicArt(id)
-    setArtId(id)
-    setCharacterId(selected.characterId)
-    setStoredCinematicArtId(id)
-    setStoredCinematicCharacterId(selected.characterId)
-    scheduleCloudSync({ delayMs: 2500 })
-  }
-
-  // setStored* ya dispara el evento de refresh en Home/Rutinas.
-
   return (
     <Card className="space-y-4">
       <div>
         <h2 className="font-display text-lg font-bold">Personaje · Diseño B</h2>
         <p className="mt-1 text-sm text-muted">
-          Solo Ippo y Asta. Eliges el anime y las ilustraciones de ese personaje
-          se alternan entre pantallas (Hoy, Semana, Meta, Historial…).
+          Solo Ippo y Asta. Hoy, Semana y Meta tienen cada una su póster.
+          El color azul o rojo cambia el set, sin mezclar los nombres.
         </p>
       </div>
 
@@ -91,27 +79,20 @@ export function CinematicCharacterPicker() {
         </div>
 
         <div className="b-char-gallery__arts">
-          {character.arts.map((raw) => {
-            const a = applyCinematicAccentArt(raw)
+          {cinematicScreenArts(character.id).map((a, index) => {
+            const screen = ['Hoy', 'Semana', 'Meta'][index] ?? ''
             return (
-            <button
-              key={a.id}
-              type="button"
-              className={[
-                'b-char-gallery__art',
-                a.id === art.id ? 'b-char-gallery__art--active' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              aria-label={a.label}
-              onClick={() => pickArt(a.id)}
-            >
+            <figure key={a.id} className="b-char-gallery__art">
               <img
                 src={a.src}
-                alt=""
+                alt={`${screen}: ${a.label}`}
                 style={{ objectPosition: a.objectPosition }}
               />
-            </button>
+              <figcaption className="b-char-gallery__art-label">
+                {screen}
+                <span>{a.label}</span>
+              </figcaption>
+            </figure>
             )
           })}
         </div>
